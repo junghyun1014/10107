@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>잡잇(Job It) - 나에게 꼭 맞는 숨은 강소기업 찾기</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brandBlue: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+            },
+            brandRed: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              500: '#F43F5E',
+              600: '#E11D48',
+              700: '#BE123C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Hide scrollbar for horizontal filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth card hover */
+    .job-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .job-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(29, 78, 216, 0.14);
+      border-color: #BFDBFE;
+    }
+    /* Heart pop animation */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop {
+      animation: heartPop 0.28s ease-out;
+    }
+    /* Fade in view */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.28s ease-out;
+    }
+    /* Typing indicator dots */
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot {
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+  <!-- ==================== TOP HEADER (PC & Mobile) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brandBlue-700 to-brandBlue-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm group-hover:shadow transition">
+          J
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">잡잇</span>
+            <span class="text-xs font-bold text-brandRed-600 bg-brandRed-50 px-1.5 py-0.5 rounded-md">Job It</span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500 font-medium">대학생을 위한 숨은 강소기업 플랫폼</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/70">
+        <button data-nav="home" onclick="navigateTo('home')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">홈</button>
+        <button data-nav="explore" onclick="navigateTo('explore')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">기업 탐색</button>
+        <button data-nav="interests" onclick="navigateTo('interests')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">관심 분야</button>
+        <button data-nav="match" onclick="navigateTo('match')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">맞춤 일자리</button>
+        <button data-nav="favorites" onclick="navigateTo('favorites')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+          즐겨찾기
+          <span id="desktop-fav-count" class="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-brandRed-600 text-white hidden">0</span>
+        </button>
+        <button data-nav="mypage" onclick="navigateTo('mypage')" class="desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition">마이페이지</button>
+      </nav>
+
+      <!-- Right Action: Notification Bell -->
+      <div class="flex items-center gap-2">
+        <button id="notif-btn" onclick="toggleNotifications()" aria-label="알림 보기" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-brandBlue-50 text-slate-700 hover:text-brandBlue-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-brandRed-600 ring-2 ring-white"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NOTIFICATION POPOVER ==================== -->
+  <div id="notif-panel" class="fixed top-16 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm bg-white rounded-2xl shadow-xl border border-slate-200 hidden overflow-hidden animate-fade-in">
+    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-brandRed-600"></span>
+        <h3 class="font-bold text-sm text-slate-900">채용 알림</h3>
+      </div>
+      <button onclick="toggleNotifications(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800">닫기</button>
+    </div>
+    <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+      <div class="p-4 hover:bg-brandBlue-50/40 transition cursor-pointer" onclick="openCompanyModal(1); toggleNotifications(false);">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold text-brandRed-600 bg-brandRed-50 px-2 py-0.5 rounded-md">신규 채용</span>
+          <span class="text-[11px] text-slate-400">10분 전</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">클라우드웨이브 신입 프론트엔드 개발자 모집</p>
+        <p class="text-xs text-slate-500 mt-0.5">전액 재택 혼합 근무 · 초봉 3,800만원</p>
+      </div>
+      <div class="p-4 hover:bg-brandBlue-50/40 transition cursor-pointer" onclick="openCompanyModal(3); toggleNotifications(false);">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold text-brandBlue-700 bg-brandBlue-50 px-2 py-0.5 rounded-md">마감 임박</span>
+          <span class="text-[11px] text-slate-400">1시간 전</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">그린루프에너지 데이터 분석가 채용 D-3</p>
+        <p class="text-xs text-slate-500 mt-0.5">환경/에너지 강소기업 · 주 4.5일제</p>
+      </div>
+      <div class="p-4 hover:bg-brandBlue-50/40 transition cursor-pointer" onclick="navigateTo('match'); toggleNotifications(false);">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">맞춤 추천</span>
+          <span class="text-[11px] text-slate-400">오늘</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">전공·직무 기반 숨은 강소기업 매칭 업데이트</p>
+        <p class="text-xs text-slate-500 mt-0.5">나와 잘 맞는 기업과 참고할 점을 확인해 보세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-28 md:pb-14">
+
+    <!-- ########## 1. HOME (메인 화면) ########## -->
+    <section id="view-home" class="space-y-8 animate-fade-in">
+      <!-- Hero & Search Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brandBlue-700 via-brandBlue-600 to-indigo-700 text-white p-6 sm:p-10 shadow-lg">
+        <!-- Decorative accents -->
+        <div class="absolute -top-12 -right-12 w-52 h-52 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-10 w-60 h-60 rounded-full bg-brandRed-500/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 backdrop-blur px-3 py-1 rounded-full mb-4 border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-brandRed-400"></span>
+            대기업 쏠림 없이, 나에게 꼭 맞는 첫 직장
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+            알려지지 않은 <span class="text-brandRed-100 underline decoration-brandRed-500 decoration-4 underline-offset-4">좋은 기업</span>을<br />
+            잡잇(Job It)에서 만나보세요
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-blue-100 leading-relaxed">
+            이제 막 졸업한 대학생과 취업준비생을 위해 근무조건이 탄탄하고 성장 가능성이 높은 중소·강소기업 채용 정보를 한눈에 모아 보여드립니다.
+          </p>
+
+          <!-- Search Bar -->
+          <form onsubmit="handleHomeSearch(event)" class="mt-6 flex flex-col sm:flex-row gap-2.5 bg-white p-2 rounded-2xl shadow-lg">
+            <div class="flex-1 flex items-center gap-2 px-3">
+              <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+              </svg>
+              <input
+                id="home-search-input"
+                type="text"
+                placeholder="기업명 및 직무 검색 (예: 개발, 디자인, 바이오)"
+                class="w-full py-2 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-xl bg-brandRed-600 hover:bg-brandRed-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition shrink-0"
+            >
+              검색하기
+            </button>
+          </form>
+
+          <!-- Quick Tags -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-blue-200 font-medium">인기 검색:</span>
+            <button onclick="quickSearch('IT/소프트웨어')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">#IT강소기업</button>
+            <button onclick="quickSearch('재택')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">#유연근무</button>
+            <button onclick="quickSearch('디자인')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">#UX/UI</button>
+            <button onclick="quickSearch('친환경')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-medium">#친환경에너지</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personalized Match CTA Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-brandRed-50 text-brandRed-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brandRed-600">맞춤 일자리 추천</span>
+              <span class="text-[11px] font-semibold text-slate-400">전공 · 직무 매칭</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">내 전공과 흥미에 맞는 기업, 일치·불일치 이유까지 확인하세요</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">장점뿐만 아니라 근무지, 업무 강도 등 참고할 점도 투명하게 알려드려요.</p>
+          </div>
+        </div>
+        <button
+          onclick="navigateTo('match')"
+          class="px-5 py-3 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-800 text-white font-bold text-sm shadow-sm transition shrink-0 text-center"
+        >
+          전공과 관심 분야에 맞는 일자리 추천
+        </button>
+      </div>
+
+      <!-- Recommended Jobs Section -->
+      <div>
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold text-brandBlue-700 uppercase tracking-wide">Recommended SMEs</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">추천 채용 · 숨은 강소기업</h2>
+          </div>
+          <button onclick="navigateTo('explore')" class="text-sm font-bold text-brandBlue-700 hover:text-brandBlue-800 flex items-center gap-1">
+            전체 보기
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="home-recommended-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Why SMEs / Platform Value Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="w-10 h-10 rounded-xl bg-brandBlue-50 text-brandBlue-700 flex items-center justify-center font-extrabold text-lg mb-3">01</div>
+          <h3 class="font-bold text-slate-900">쏠림 없는 다양한 선택지</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">유명 대기업 외에도 복지·성장성·근무조건이 우수한 중소·강소기업을 균형 있게 소개합니다.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="w-10 h-10 rounded-xl bg-brandRed-50 text-brandRed-600 flex items-center justify-center font-extrabold text-lg mb-3">02</div>
+          <h3 class="font-bold text-slate-900">솔직한 매칭 분석</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">전공·직무와 일치하는 이유뿐만 아니라 참고해야 할 불일치 요소도 함께 제공합니다.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-extrabold text-lg mb-3">03</div>
+          <h3 class="font-bold text-slate-900">최소한의 정보, 안전한 보호</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">추천에 꼭 필요한 최소 정보만 수집하며 개인정보를 안전하게 보호하는 원칙을 따릅니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ########## 2. EXPLORE (기업 탐색 화면) ########## -->
+    <section id="view-explore" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">기업 탐색</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">업종과 키워드로 근무조건이 탄탄한 중소·강소기업을 찾아보세요.</p>
+          </div>
+          <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+            총 <span id="explore-count" class="text-brandBlue-700 font-extrabold">0</span>개 기업
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="flex gap-2 mb-4">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+            </svg>
+            <input
+              id="explore-search-input"
+              type="text"
+              oninput="renderExplore()"
+              placeholder="기업명, 직무, 복지 키워드 검색 (예: 재택, 바이오, 주4.5일)"
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brandBlue-600 focus:outline-none text-sm transition"
+            />
+          </div>
+          <button onclick="resetExploreFilters()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-600 transition shrink-0">
+            초기화
+          </button>
+        </div>
+
+        <!-- Industry Filter Chips -->
+        <div id="industry-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Explore Grid -->
+      <div id="explore-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="explore-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">🔍</div>
+        <h3 class="font-bold text-slate-800">조건에 맞는 기업이 없습니다</h3>
+        <p class="text-sm text-slate-500 mt-1">다른 검색어나 업종 필터를 선택해 보세요.</p>
+        <button onclick="resetExploreFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-brandBlue-700 text-white text-sm font-bold hover:bg-brandBlue-800 transition">전체 기업 보기</button>
+      </div>
+    </section>
+
+    <!-- ########## 2.5 INTERESTS (관심 분야별 직업 탐색 화면) ########## -->
+    <section id="view-interests" class="hidden space-y-6 animate-fade-in">
+      <!-- Colorful Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-orange-400 to-amber-400 text-white p-6 sm:p-8 shadow-lg">
+        <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 left-10 w-48 h-48 rounded-full bg-purple-600/20 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/25 backdrop-blur px-3 py-1 rounded-full mb-3 border border-white/30">
+              <span>🌈</span> 다채로운 진로 & AI 상담
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+              내가 좋아하는 분야로 직업 찾기
+            </h1>
+            <p class="text-xs sm:text-sm text-white/95 mt-1.5 leading-relaxed">
+              요리, 여행, 유튜브, 크리에이터, 디자인, AI, 의료, 스포츠 카드를 눌러 관련 직업을 살펴보고,
+              <strong>AI 진로 상담원</strong>과 바로 대화하며 궁금한 점을 물어보세요!
+            </p>
+          </div>
+          <div class="text-xs font-bold text-slate-900 bg-white/90 backdrop-blur px-3.5 py-2 rounded-xl self-start sm:self-auto shadow-sm">
+            총 <span id="interests-count" class="text-rose-600 font-extrabold">0</span>개 분야
+          </div>
+        </div>
+      </div>
+
+      <!-- Interest Category Chips -->
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm">
+        <div id="interest-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Interest Categories & Jobs Grid -->
+      <div id="interests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ########## 3. MATCH (맞춤 일자리 화면) ########## -->
+    <section id="view-match" class="hidden space-y-6 animate-fade-in">
+      <!-- Step 1: Selection View -->
+      <div id="match-step-input" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brandRed-600 bg-brandRed-50 px-3 py-1 rounded-full mb-3">
+            STEP 1 · 전공 및 관심 직무 선택
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">나에게 꼭 맞는 일자리 찾기</h1>
+          <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+            전공과 관심 있는 직무를 선택하면, 숨은 강소기업 중 적합도가 높은 곳을 추천하고 <strong>일치하는 이유</strong>와 <strong>일치하지 않는 이유(참고할 점)</strong>를 함께 보여드립니다.
+          </p>
+        </div>
+
+        <div class="mt-7 space-y-7">
+          <!-- Major Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-3">
+              1. 본인의 전공을 선택해 주세요 <span class="text-brandRed-600">*</span>
+            </label>
+            <div id="major-options" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Role Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-3">
+              2. 관심 직무 / 흥미 분야를 선택해 주세요 <span class="text-brandRed-600">*</span>
+            </label>
+            <div id="role-options" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Error message inline -->
+          <div id="match-error" class="hidden text-sm font-semibold text-brandRed-600 bg-brandRed-50 border border-brandRed-200 px-4 py-3 rounded-xl">
+            전공과 관심 직무를 모두 선택해 주세요!
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button
+              onclick="runJobMatch()"
+              class="px-8 py-3.5 rounded-2xl bg-brandBlue-700 hover:bg-brandBlue-800 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              일자리 추천받기
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+            <span class="text-xs text-slate-400">선택한 정보는 기기 내 추천 계산에만 사용됩니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Result View -->
+      <div id="match-step-result" class="hidden space-y-5">
+        <div class="bg-gradient-to-r from-brandBlue-700 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+          <div>
+            <span class="inline-block text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full mb-2">STEP 2 · 맞춤 추천 결과</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">
+              <span id="result-major-label" class="underline decoration-brandRed-400 underline-offset-4">전공</span> ·
+              <span id="result-role-label" class="underline decoration-brandRed-400 underline-offset-4">직무</span> 추천 기업
+            </h2>
+            <p class="text-xs sm:text-sm text-blue-100 mt-1">
+              적합도와 함께 <strong>일치하는 이유</strong> 및 <strong>일치하지 않는 이유(참고할 점)</strong>를 꼼꼼히 비교해 보세요.
+            </p>
+          </div>
+          <button
+            onclick="resetMatchView()"
+            class="px-5 py-2.5 rounded-xl bg-white text-brandBlue-700 hover:bg-blue-50 font-bold text-sm transition shrink-0 shadow-sm"
+          >
+            다시 검색하기
+          </button>
+        </div>
+
+        <div id="match-result-list" class="grid grid-cols-1 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ########## 4. FAVORITES (즐겨찾기 화면) ########## -->
+    <section id="view-favorites" class="hidden space-y-6 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">관심 기업 즐겨찾기 & 지원 체크리스트</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">저장한 기업의 마감일(D-day)을 확인하고, 3단계 지원 현황과 메모를 관리하세요.</p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <label class="text-xs font-semibold text-slate-500" for="fav-sort-select">정렬</label>
+            <select id="fav-sort-select" onchange="setFavSort(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-brandBlue-600">
+              <option value="deadline">마감 임박순</option>
+              <option value="default">저장한 순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Summary Counters -->
+        <div id="fav-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" onclick="setFavStatusFilter('all')" class="text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:border-brandBlue-300 transition">
+            <span class="text-[11px] font-semibold text-slate-500">전체 관심 기업</span>
+            <p id="fav-stat-all" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </button>
+          <button type="button" onclick="setFavStatusFilter('checked')" class="text-left p-3.5 rounded-2xl border border-blue-100 bg-brandBlue-50/70 hover:border-brandBlue-300 transition">
+            <span class="text-[11px] font-semibold text-brandBlue-700">공고 확인</span>
+            <p id="fav-stat-checked" class="text-2xl font-extrabold text-brandBlue-700 mt-0.5">0</p>
+          </button>
+          <button type="button" onclick="setFavStatusFilter('writing')" class="text-left p-3.5 rounded-2xl border border-amber-100 bg-amber-50/80 hover:border-amber-300 transition">
+            <span class="text-[11px] font-semibold text-amber-700">자소서 작성</span>
+            <p id="fav-stat-writing" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</p>
+          </button>
+          <button type="button" onclick="setFavStatusFilter('applied')" class="text-left p-3.5 rounded-2xl border border-rose-100 bg-brandRed-50/80 hover:border-brandRed-300 transition">
+            <span class="text-[11px] font-semibold text-brandRed-600">지원 완료</span>
+            <p id="fav-stat-applied" class="text-2xl font-extrabold text-brandRed-600 mt-0.5">0</p>
+          </button>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div id="fav-filter-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div id="favorites-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="favorites-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <div class="w-16 h-16 rounded-full bg-brandRed-50 text-brandRed-500 flex items-center justify-center mx-auto mb-4 text-3xl">♡</div>
+        <h3 id="favorites-empty-title" class="font-bold text-lg text-slate-800">아직 즐겨찾기한 기업이 없습니다</h3>
+        <p id="favorites-empty-desc" class="text-sm text-slate-500 mt-1.5">관심 있는 기업 카드의 하트 버튼을 눌러 나만의 지원 리스트를 만들어 보세요.</p>
+        <button onclick="navigateTo('explore')" class="mt-5 px-6 py-2.5 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-800 text-white font-bold text-sm transition">
+          기업 탐색하러 가기
+        </button>
+      </div>
+    </section>
+
+    <!-- ########## 5. MY PAGE (마이페이지 화면) ########## -->
+    <section id="view-mypage" class="hidden space-y-6 animate-fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Profile Card -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brandBlue-700 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+                졸업
+              </div>
+              <div>
+                <h1 id="profile-display-name" class="text-xl font-extrabold text-slate-900">김잡잇</h1>
+                <p class="text-xs sm:text-sm text-slate-500">신입 취업준비생 · 잡잇(Job It) 회원</p>
+              </div>
+            </div>
+            <button onclick="toggleEditProfile()" id="edit-profile-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold text-slate-700 transition">
+              프로필 수정
+            </button>
+          </div>
+
+          <!-- Display mode -->
+          <div id="profile-view-mode" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <span class="text-xs font-semibold text-slate-400">전공</span>
+              <p id="profile-display-major" class="font-bold text-slate-900 mt-1">컴퓨터공학</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <span class="text-xs font-semibold text-slate-400">관심 직무</span>
+              <p id="profile-display-role" class="font-bold text-slate-900 mt-1">프론트엔드/백엔드 개발</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <span class="text-xs font-semibold text-slate-400">즐겨찾기한 기업</span>
+              <p class="font-bold text-brandRed-600 mt-1"><span id="mypage-fav-count">0</span>개</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-4">
+              <span class="text-xs font-semibold text-slate-400">희망 근무 조건</span>
+              <p id="profile-display-pref" class="font-bold text-slate-900 mt-1">유연근무 · 성장 환경</p>
+            </div>
+          </div>
+
+          <!-- Edit mode -->
+          <form id="profile-edit-form" onsubmit="saveProfile(event)" class="hidden space-y-4 pt-4 border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">이름 (닉네임)</label>
+                <input id="edit-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">희망 근무 조건</label>
+                <input id="edit-pref" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">전공</label>
+                <select id="edit-major" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:outline-none text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">관심 직무</label>
+                <select id="edit-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:outline-none text-sm bg-white"></select>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-800 text-white font-bold text-sm transition">저장하기</button>
+              <button type="button" onclick="toggleEditProfile(false)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">취소</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Privacy & Security Notice -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-brandBlue-50 text-brandBlue-700 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">개인정보 보호 및 보안 안내</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              잡잇(Job It)은 일자리 추천에 필요한 <strong>최소한의 정보(전공, 관심 분야)</strong>만 수집하며, 개인정보를 암호화하여 안전하게 관리하는 것을 원칙으로 설계되었습니다.
+            </p>
+            <ul class="mt-4 space-y-2 text-xs text-slate-500">
+              <li class="flex items-start gap-2">
+                <span class="text-brandBlue-700 font-bold">✓</span>
+                <span>민감한 개인정보(주민번호, 계좌 등) 수집 안 함</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-brandBlue-700 font-bold">✓</span>
+                <span>현재 버전은 외부 서버 전송 없이 브라우저 내(localStorage)에만 저장되는 안전한 데모입니다.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400">
+            설계 계획서: 10107 박준후 · 잡잇(Job It)
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 pb-safe">
+    <div class="grid grid-cols-6 h-16">
+      <button data-nav="home" onclick="navigateTo('home')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>홈</span>
+      </button>
+      <button data-nav="explore" onclick="navigateTo('explore')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+        <span>탐색</span>
+      </button>
+      <button data-nav="interests" onclick="navigateTo('interests')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span>관심분야</span>
+      </button>
+      <button data-nav="match" onclick="navigateTo('match')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <span>맞춤추천</span>
+      </button>
+      <button data-nav="favorites" onclick="navigateTo('favorites')" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span>즐겨찾기</span>
+        <span id="mobile-fav-badge" class="hidden absolute top-2 right-2 w-4 h-4 rounded-full bg-brandRed-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button data-nav="mypage" onclick="navigateTo('mypage')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span>마이</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== COMPANY DETAIL MODAL ==================== -->
+  <div id="company-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-fade-in">
+      <div id="company-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== AI CAREER COUNSELOR MODAL ==================== -->
+  <div id="ai-counselor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-lg h-[85vh] max-h-[700px] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-fade-in">
+      <!-- Chat Header -->
+      <div id="ai-chat-header" class="px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="ai-chat-emoji" class="w-11 h-11 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center text-2xl shrink-0 border border-white/30">
+            🤖
+          </div>
+          <div class="min-w-0">
+            <h2 id="ai-chat-title" class="font-extrabold text-base sm:text-lg truncate">AI 진로 상담원</h2>
+            <p id="ai-chat-subtitle" class="text-[11px] sm:text-xs text-white/90 truncate">분야·직업에 대해 편하게 질문해 보세요</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="resetCounselorChat()"
+            title="대화 초기화"
+            class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] font-bold transition"
+          >
+            초기화
+          </button>
+          <button
+            type="button"
+            onclick="closeCounselorModal()"
+            aria-label="상담창 닫기"
+            class="p-2 rounded-xl bg-white/20 hover:bg-white/30 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Transparency Banner -->
+      <div class="px-4 py-2 bg-slate-50 border-b border-slate-200/80 text-[11px] text-slate-500 flex items-center gap-1.5 shrink-0">
+        <span class="font-bold text-indigo-600">AI 안내</span>
+        <span>본 상담원은 인공지능(AI)으로, 직업 정보와 진로 준비 아이디어를 제공합니다.</span>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Quick Question Chips -->
+      <div id="ai-quick-chips" class="px-4 pt-2.5 pb-1.5 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Message Input Form -->
+      <form onsubmit="handleCounselorSend(event)" class="p-3 sm:p-4 bg-white flex items-center gap-2 shrink-0">
+        <input
+          id="ai-chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="궁금한 직업, 준비 방법, 자격증 등을 물어보세요..."
+          class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm transition"
+        />
+        <button
+          id="ai-chat-send-btn"
+          type="submit"
+          class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition shrink-0"
+        >
+          전송
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST MESSAGE ==================== -->
+  <div id="toast" class="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- Current Reference Date: 2026-12-21 ----------
+    const TODAY_STR = "2026-12-21";
+
+    // ---------- Mock Data: Diverse Korean SMEs & Hidden Champions ----------
+    const COMPANIES = [
+      {
+        id: 1,
+        name: "클라우드웨이브",
+        industry: "IT/소프트웨어",
+        size: "강소기업 · 직원 68명",
+        role: "프론트엔드/백엔드 개발",
+        location: "서울 마포구",
+        address: "서울특별시 마포구 월드컵북로 396 누리꿈스퀘어 12층",
+        subway: "6호선·경의중앙·공항철도 디지털미디어시티역 도보 5분",
+        mapStation: "DMC역",
+        mapRoad: "월드컵북로",
+        salary: "초봉 3,800만원 ~",
+        workStyle: "주 2회 재택 · 자율출퇴근",
+        deadline: "상시채용",
+        badge: "청년친화 강소기업",
+        growthPoints: ["고용노동부 청년친화 강소기업 3년 연속 선정", "최근 2년 매출 42% 성장", "시리즈 B 투자 유치 완료"],
+        cultureTags: ["#수평적소통", "#코드리뷰문화", "#자율출퇴근", "#도서무제한"],
+        onboarding: "입사 후 3개월 1:1 시니어 멘토링 및 사내 클라우드 직무 부트캠프 운영",
+        reviews: [
+          { tag: "1년차 · 프론트엔드", text: "질문하기 편한 분위기라 첫 직장 적응이 빨랐고, 배포까지 직접 경험했습니다.", pros: "탄탄한 코드 리뷰와 재택근무", cons: "규모가 작아 사내 행사는 소박한 편" },
+          { tag: "2년차 · 백엔드", text: "수평적이라 아이디어 제안이 실제 기능에 빠르게 반영됩니다.", pros: "장비·강의비 지원 아낌없음", cons: "신규 런칭 주간에는 일정이 다소 타이트함" }
+        ],
+        photos: [
+          { label: "오피스 외관", url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" },
+          { label: "개발 업무 공간", url: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" },
+          { label: "휴게 라운지", url: "https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["컴퓨터공학", "전자/기계공학", "경영/경제"],
+        roles: ["프론트엔드/백엔드 개발", "데이터 분석"],
+        benefits: ["도서·강의비 무제한", "점심 식대 지원", "맥북 프로 지급", "리프레시 휴가"],
+        intro: "중소기업용 클라우드 협업 솔루션을 자체 개발하는 기술 중심 IT 강소기업입니다. 빠른 코드 리뷰 문화와 시니어 멘토링이 잘 갖춰져 있어 신입 개발자가 성장하기 좋은 환경입니다.",
+        whyGoodForGrads: "수평적인 조직 문화로 신입도 실제 서비스 배포를 빠르게 경험할 수 있습니다. 대기업처럼 세분화된 업무 대신 서비스 전체 구조를 익힐 수 있습니다.",
+        matchReason: "전공 및 개발 관심도와 기술 스택이 잘 부합하며, 신입 대상 온보딩 멘토링이 체계적입니다.",
+        mismatchReason: "규모가 크지 않아 별도의 해외 지사 파견이나 대규모 공채 연수 프로그램은 운영하지 않습니다."
+      },
+      {
+        id: 2,
+        name: "스튜디오 모노톤",
+        industry: "디자인/콘텐츠",
+        size: "중소기업 · 직원 34명",
+        role: "UX/UI 디자인",
+        location: "서울 성동구",
+        address: "서울특별시 성동구 성수이로 78 스튜디오타워 5층",
+        subway: "2호선 성수역 3번 출구 도보 4분",
+        mapStation: "성수역",
+        mapRoad: "성수이로",
+        salary: "초봉 3,400만원 ~",
+        workStyle: "유연근무 · 주 4.5일제",
+        deadline: "2026-12-28",
+        badge: "워라밸 우수",
+        growthPoints: ["공공·대기업 BX 프로젝트 연 25건 수행", "최근 2년 영업이익 흑자 유지", "성수동 사옥 확장 이전"],
+        cultureTags: ["#주4.5일제", "#칼퇴보장", "#전시회지원", "#자유로운연차"],
+        onboarding: "입사 후 4주간 디자인 시스템 가이드 교육 및 실무 페어 디자인 진행",
+        reviews: [
+          { tag: "1년차 · UX 디자이너", text: "금요일 오후에 퇴근해 개인 작업을 하거나 전시회를 보기 정말 좋습니다.", pros: "성수역 초역세권 & 쾌적한 스튜디오", cons: "클라이언트 피드백이 몰리면 수정이 잦음" },
+          { tag: "3년차 · BX 디자이너", text: "포트폴리오에 싣기 좋은 굵직한 브랜딩 프로젝트를 많이 경험했습니다.", pros: "서로 존중하는 건강한 피드백 문화", cons: "대기업 대비 초봉은 다소 평범한 수준" }
+        ],
+        photos: [
+          { label: "디자인 스튜디오", url: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80" },
+          { label: "협업 회의실", url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" },
+          { label: "오피스 라운지", url: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["디자인", "마케팅/미디어"],
+        roles: ["UX/UI 디자인", "마케팅/기획"],
+        benefits: ["금요일 오후 휴무", "전시회 관람 지원", "최신 디자인 툴 지원", "간식바 무제한"],
+        intro: "IT 스타트업과 공공기관의 브랜드 경험(BX) 및 UX/UI를 설계하는 디자인 전문 에이전시입니다. 야근 없는 건강한 디자인 문화를 지향합니다.",
+        whyGoodForGrads: "포트폴리오로 남길 수 있는 다양한 산업군의 실제 프로젝트 경험을 첫해부터 쌓을 수 있습니다.",
+        matchReason: "디자인 감각과 사용자 경험 기획 역량을 바로 실무에 발휘할 수 있는 환경입니다.",
+        mismatchReason: "클라이언트 일정에 따라 마감 주간에는 업무 집중도가 일시적으로 높아질 수 있습니다."
+      },
+      {
+        id: 3,
+        name: "그린루프에너지",
+        industry: "친환경/에너지",
+        size: "강소기업 · 직원 92명",
+        role: "데이터 분석",
+        location: "인천 연수구 (송도)",
+        address: "인천광역시 연수구 송도과학로 32 송도테크노파크 IT센터 M동 8층",
+        subway: "인천1호선 테크노파크역 4번 출구 도보 6분",
+        mapStation: "테크노파크역",
+        mapRoad: "송도과학로",
+        salary: "초봉 3,900만원 ~",
+        workStyle: "선택적 근로시간제",
+        deadline: "2026-12-23",
+        badge: "마감 임박",
+        growthPoints: ["탄소중립 우수 기술기업 산업부 장관상", "연평균 매출 성장률 34%", "기숙사·주거비 월 30만원 지원"],
+        cultureTags: ["#친환경미션", "#주4.5일제", "#데이터중심", "#주거지원"],
+        onboarding: "에너지 데이터 도메인 기초 교육(2주) 후 선배 분석가와 공동 리포트 수행",
+        reviews: [
+          { tag: "1년차 · 데이터 분석", text: "환경에 기여한다는 보람이 크고, 사내 카페테리아와 복지가 알찹니다.", pros: "신입 주거비 지원과 높은 초봉", cons: "서울 동북부에서 출퇴근하면 거리가 있음" },
+          { tag: "2년차 · 기획", text: "성과급이 연 2회 투명하게 지급돼 동기부여가 확실합니다.", pros: "워라밸이 잘 지켜지는 안정적 분위기", cons: "보안 규정상 외부 반출 자료 절차가 까다로움" }
+        ],
+        photos: [
+          { label: "송도 본사 외관", url: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80" },
+          { label: "데이터 분석실", url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80" },
+          { label: "사내 카페테리아", url: "https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["컴퓨터공학", "생명공학", "전자/기계공학", "경영/경제"],
+        roles: ["데이터 분석", "연구개발(R&D)"],
+        benefits: ["주 4.5일제", "기숙사·주거비 지원", "성과급 연 2회", "사내 카페테리아"],
+        intro: "태양광·풍력 발전량 예측 AI 플랫폼을 개발하는 친환경 에너지 기술 기업입니다. 탄소중립 시대에 발맞춰 매년 30% 이상 꾸준히 성장하고 있습니다.",
+        whyGoodForGrads: "사회적 가치가 큰 친환경 산업에서 데이터 실무 역량을 키울 수 있으며, 신입 주거 지원이 탄탄합니다.",
+        matchReason: "데이터 분석 및 공학 계열 전공자에게 최적화된 연구·분석 중심 직무입니다.",
+        mismatchReason: "서울 도심이 아닌 인천 송도에 위치해 있어 거주지에 따라 출퇴근 거리를 고려해야 합니다."
+      },
+      {
+        id: 4,
+        name: "바이오넥스랩",
+        industry: "바이오/헬스케어",
+        size: "중소기업 · 직원 54명",
+        role: "연구개발(R&D)",
+        location: "경기 성남시 (판교)",
+        address: "경기도 성남시 분당구 판교역로 235 에이치스퀘어 N동 6층",
+        subway: "신분당선·경강선 판교역 1번 출구 도보 7분",
+        mapStation: "판교역",
+        mapRoad: "판교역로",
+        salary: "초봉 4,000만원 ~",
+        workStyle: "시차출퇴근제",
+        deadline: "2027-01-02",
+        badge: "성장 유망",
+        growthPoints: ["국내외 핵심 바이오 특허 18건 보유", "중기부 혁신성장 벤처기업 인증", "석·박사 학위 병행 지원 제도"],
+        cultureTags: ["#연구몰입", "#학업지원", "#조식중식무료", "#전문성성장"],
+        onboarding: "실험실 안전·장비 인증 교육 및 연구 노트 멘토링 2개월 과정",
+        reviews: [
+          { tag: "1년차 · 연구원", text: "판교 인프라와 조식·중식 무료 제공 덕분에 연구에만 집중할 수 있어요.", pros: "탄탄한 특허와 선배들의 전문성", cons: "실험 일정상 재택근무가 거의 없음" },
+          { tag: "3년차 · 선임연구원", text: "학술대회 참가비를 전액 지원해 줘서 커리어 스펙 쌓기에 좋습니다.", pros: "논문·특허 실적 인센티브 명확", cons: "신약/키트 인증 시즌엔 집중 근무 필요" }
+        ],
+        photos: [
+          { label: "판교 연구소", url: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=900&q=80" },
+          { label: "연구실 내부", url: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=900&q=80" },
+          { label: "팀 세미나실", url: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["생명공학", "화학/신소재"],
+        roles: ["연구개발(R&D)", "데이터 분석"],
+        benefits: ["학술대회 참가 지원", "종합건강검진", "석·박사 학업 병행 지원", "조식·중식 무료"],
+        intro: "디지털 진단 키트와 개인 맞춤형 헬스케어 바이오 센서를 연구하는 판교 소재 바이오 벤처입니다. 탄탄한 특허 포트폴리오를 보유하고 있습니다.",
+        whyGoodForGrads: "기초 연구부터 제품화 과정까지 직접 참여하며 전문 연구원으로 성장할 수 있습니다.",
+        matchReason: "생명·바이오 전공 지식과 실험 역량을 가장 직접적으로 활용할 수 있습니다.",
+        mismatchReason: "실험 스케줄 특성상 재택근무가 어렵고 판교 연구소 현장 출근이 필수입니다."
+      },
+      {
+        id: 5,
+        name: "커머스브릿지",
+        industry: "마케팅/커머스",
+        size: "중소기업 · 직원 46명",
+        role: "마케팅/기획",
+        location: "서울 강남구",
+        address: "서울특별시 강남구 테헤란로 152 강남파이낸스센터 인근 9층",
+        subway: "2호선 역삼역 2번 출구 도보 3분",
+        mapStation: "역삼역",
+        mapRoad: "테헤란로",
+        salary: "초봉 3,500만원 ~",
+        workStyle: "하이브리드 (주 1회 재택)",
+        deadline: "상시채용",
+        badge: "분위기 최고",
+        growthPoints: ["글로벌 이커머스 거래액 전년 대비 2배", "강남 역삼역 초역세권 위치", "신입 광고 테스트 예산 별도 지원"],
+        cultureTags: ["#트렌드민감", "#수평적문화", "#자유복장", "#성장지원"],
+        onboarding: "퍼포먼스 마케팅 툴 실습(3주) 및 소규모 브랜드 캠페인 직접 운영",
+        reviews: [
+          { tag: "1년차 · 마케터", text: "신입에게도 직접 캠페인 예산을 맡겨줘서 실전 감각이 쑥쑥 늘었습니다.", pros: "역삼역 3분 거리 & 젊은 분위기", cons: "성과 지표를 자주 공유해 긴장감이 있음" },
+          { tag: "2년차 · 콘텐츠기획", text: "연차를 눈치 보지 않고 자유롭게 쓸 수 있는 점이 만족스럽습니다.", pros: "자기계발비 월 15만원 지원", cons: "쇼핑몰 프로모션 시즌엔 업무량이 많음" }
+        ],
+        photos: [
+          { label: "강남 오피스", url: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=900&q=80" },
+          { label: "마케팅 팀 미팅", url: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80" },
+          { label: "커뮤니티 라운지", url: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["마케팅/미디어", "경영/경제", "디자인"],
+        roles: ["마케팅/기획", "영업/사업개발"],
+        benefits: ["광고비 테스트 예산 제공", "자유로운 연차 사용", "자기계발비 월 15만원", "생일 반차"],
+        intro: "국내 중소 브랜드의 해외 온라인 마켓 진출을 돕는 글로벌 이커머스 마케팅 기업입니다. 데이터 기반 퍼포먼스 마케팅에 강점이 있습니다.",
+        whyGoodForGrads: "직접 기획한 콘텐츠와 광고 캠페인의 성과를 즉시 확인하며 실전 감각을 빠르게 높일 수 있습니다.",
+        matchReason: "트렌드 감각과 기획력을 발휘하고 싶은 경영·마케팅·미디어 전공자에게 잘 맞습니다.",
+        mismatchReason: "빠르게 변하는 이커머스 시장 특성상 단기 목표와 성과 측정이 잦은 편입니다."
+      },
+      {
+        id: 6,
+        name: "로보틱스원",
+        industry: "제조/로봇",
+        size: "강소기업 · 직원 110명",
+        role: "연구개발(R&D)",
+        location: "경기 안산시",
+        address: "경기도 안산시 단원구 해안로 172 로봇산업융합센터 3층",
+        subway: "4호선·수인분당선 초지역 1번 출구 통근버스 10분",
+        mapStation: "초지역",
+        mapRoad: "해안로",
+        salary: "초봉 4,100만원 ~",
+        workStyle: "주 5일 (통근버스 운행)",
+        deadline: "2026-12-30",
+        badge: "연봉 우수",
+        growthPoints: ["수출 유망 중소기업 · 유럽 물류센터 납품", "최근 3년 연속 매출 150억 돌파", "기숙사·통근버스·사내 헬스장 완비"],
+        cultureTags: ["#고용안정성", "#연봉우수", "#엔지니어링", "#해외연수"],
+        onboarding: "자율주행 로봇(AMR) 하드웨어·제어 실습 6주 및 현장 동행 멘토링",
+        reviews: [
+          { tag: "1년차 · 제어엔지니어", text: "로봇을 직접 만지고 테스트하는 재미가 크고 초봉이 만족스럽습니다.", pros: "안정적인 재무 구조와 명절 상여금", cons: "안산 지역이라 출퇴근 거리를 확인해야 함" },
+          { tag: "3년차 · 기구설계", text: "우수사원 해외 전시회 연수 기회가 있어 시야를 넓힐 수 있었습니다.", pros: "통근버스와 기숙사가 잘 되어 있음", cons: "현장 테스트 날은 복장이 다소 편해야 함" }
+        ],
+        photos: [
+          { label: "로봇 연구센터", url: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=900&q=80" },
+          { label: "엔지니어링 랩", url: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" },
+          { label: "사내 회의 공간", url: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["전자/기계공학", "컴퓨터공학"],
+        roles: ["연구개발(R&D)", "프론트엔드/백엔드 개발"],
+        benefits: ["통근버스·기숙사 완비", "우수사원 해외연수", "명절 상여금", "사내 헬스장"],
+        intro: "물류 창고 자동화용 자율주행 로봇(AMR)을 설계·생산하는 히든챔피언 제조 기업입니다. 국내외 물류센터에 로봇을 납품하며 안정적인 매출을 기록 중입니다.",
+        whyGoodForGrads: "탄탄한 재무 구조 덕분에 고용 안정성이 높고, 하드웨어와 소프트웨어가 결합된 첨단 로봇 기술을 배울 수 있습니다.",
+        matchReason: "기계·전자·컴퓨터공학 전공자에게 높은 초봉과 실전 엔지니어링 경험을 제공합니다.",
+        mismatchReason: "안산 산업단지 인근에 위치해 있으며 현장 테스트 업무가 일부 포함됩니다."
+      },
+      {
+        id: 7,
+        name: "핀노트",
+        industry: "IT/소프트웨어",
+        size: "스타트업 · 직원 28명",
+        role: "데이터 분석",
+        location: "서울 영등포구 (여의도)",
+        address: "서울특별시 영등포구 의사당대로 83 오투타워 15층",
+        subway: "5·9호선 여의도역 3번 출구 도보 5분",
+        mapStation: "여의도역",
+        mapRoad: "의사당대로",
+        salary: "초봉 3,800만원 ~",
+        workStyle: "자율출퇴근 · 원격근무 가능",
+        deadline: "2026-12-24",
+        badge: "고속 성장",
+        growthPoints: ["누적 가입자 45만 명 돌파", "여의도 핀테크 랩 우수 졸업 기업", "팀 평균 연령 20대 후반"],
+        cultureTags: ["#원격근무", "#빠른성장", "#직급없음", "#스톡옵션"],
+        onboarding: "제품·데이터 구조 온보딩(1주) 후 A/B 테스트 지표 분석 실무 투입",
+        reviews: [
+          { tag: "1년차 · 데이터 분석", text: "직급 없이 의견을 내면 바로 서비스에 반영되는 속도가 매력적입니다.", pros: "여의도 오피스 & 유연한 원격근무", cons: "초기 팀이라 문서화된 매뉴얼은 아직 부족" },
+          { tag: "2년차 · PM", text: "스톡옵션과 금융 도서 지원 덕분에 배우면서 일하기 좋습니다.", pros: "점심 식대 1.2만원과 자유로운 분위기", cons: "업무 범위가 넓어 자기주도성이 필수" }
+        ],
+        photos: [
+          { label: "여의도 오피스", url: "https://images.unsplash.com/photo-1497366412874-3415097a27e7?auto=format&fit=crop&w=900&q=80" },
+          { label: "업무 공간", url: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80" },
+          { label: "회의 라운지", url: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["경영/경제", "컴퓨터공학", "마케팅/미디어"],
+        roles: ["데이터 분석", "마케팅/기획"],
+        benefits: ["스톡옵션 부여 검토", "금융 도서 무제한", "점심 식대 1.2만원", "장비 지원"],
+        intro: "대학생과 사회초년생을 위한 쉬운 자산관리·소비 분석 핀테크 앱을 운영하는 팀입니다. 구성원 평균 연령이 20대 후반으로 소통이 매우 빠릅니다.",
+        whyGoodForGrads: "직급 없이 아이디어를 바로 제안하고 앱 기능으로 구현해 볼 수 있는 역동적인 환경입니다.",
+        matchReason: "금융·경영·데이터에 관심 있는 사회초년생이 서비스 기획부터 분석까지 폭넓게 배울 수 있습니다.",
+        mismatchReason: "초기 스타트업 단계라 업무 매뉴얼이 대기업만큼 세밀하게 정비되어 있지 않을 수 있습니다."
+      },
+      {
+        id: 8,
+        name: "에코팩솔루션",
+        industry: "친환경/에너지",
+        size: "중소기업 · 직원 62명",
+        role: "영업/사업개발",
+        location: "인천 서구",
+        address: "인천광역시 서구 봉수대로 162 에코비즈센터 4층",
+        subway: "공항철도 검암역 2번 출구 버스 8분",
+        mapStation: "검암역",
+        mapRoad: "봉수대로",
+        salary: "초봉 3,600만원 ~",
+        workStyle: "주 5일 (유연출퇴근)",
+        deadline: "상시채용",
+        badge: "복지 탄탄",
+        growthPoints: ["국내 유명 프랜차이즈 30곳 이상 납품", "친환경 포장재 특허 7건 등록", "투명한 분기별 영업 인센티브"],
+        cultureTags: ["#B2B영업", "#인센티브명확", "#복지포인트", "#장기근속"],
+        onboarding: "제품 이해 및 선배 동행 미팅(4주) 후 담당 거래처 단계적 배정",
+        reviews: [
+          { tag: "1년차 · 사업개발", text: "영업 인센티브가 투명해서 일한 만큼 보상을 받는 느낌입니다.", pros: "복지 포인트 연 120만원 & 법인차 지원", cons: "외근이 잦아 이동 시간이 꽤 발생함" },
+          { tag: "3년차 · 영업팀", text: "친환경 패키징 시장이 커지면서 거래처 반응이 좋아 보람찹니다.", pros: "장기근속 포상과 안정적인 팀 분위기", cons: "검암역에서 버스로 한 번 더 이동해야 함" }
+        ],
+        photos: [
+          { label: "친환경 본사", url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80" },
+          { label: "오피스 내부", url: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" },
+          { label: "미팅 라운지", url: "https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["경영/경제", "마케팅/미디어", "화학/신소재"],
+        roles: ["영업/사업개발", "마케팅/기획"],
+        benefits: ["영업 인센티브 별도", "법인 차량 지원", "복지 포인트 연 120만원", "장기근속 포상"],
+        intro: "플라스틱을 대체하는 생분해성 친환경 포장재를 개발·공급하는 기업입니다. 유명 카페·식품 브랜드와 협업하며 시장을 넓혀가고 있습니다.",
+        whyGoodForGrads: "B2B 영업과 사업개발의 기본기를 체계적으로 배울 수 있으며 인센티브 제도가 투명합니다.",
+        matchReason: "커뮤니케이션 능력과 친환경 시장에 대한 관심이 높은 경영·마케팅 전공자에게 적합합니다.",
+        mismatchReason: "외근 및 거래처 미팅 비중이 있어 사무실 내근만을 선호하는 분께는 다소 맞지 않을 수 있습니다."
+      },
+      {
+        id: 9,
+        name: "픽셀아틀리에",
+        industry: "디자인/콘텐츠",
+        size: "중소기업 · 직원 41명",
+        role: "UX/UI 디자인",
+        location: "서울 마포구",
+        address: "서울특별시 마포구 양화로 45 세아타워 7층",
+        subway: "2·6호선 합정역 2번 출구 도보 3분",
+        mapStation: "합정역",
+        mapRoad: "양화로",
+        salary: "초봉 3,500만원 ~",
+        workStyle: "주 2회 재택근무",
+        deadline: "2027-01-05",
+        badge: "청년친화 강소기업",
+        growthPoints: ["에듀테크 UX 디자인 어워드 수상", "합정역 도보 3분 신축 오피스", "최근 2년 구성원 30% 확대"],
+        cultureTags: ["#주2회재택", "#협업문화", "#최신장비", "#동호회지원"],
+        onboarding: "디자이너-개발자 협업 워크숍 및 실제 교육 콘텐츠 리디자인 실습",
+        reviews: [
+          { tag: "1년차 · UI 디자이너", text: "개발자와 자주 소통하며 일해 실무 협업 감각을 빠르게 익혔습니다.", pros: "듀얼모니터·타블렛 지급과 주 2회 재택", cons: "개강/방학 시즌엔 프로젝트가 몰림" },
+          { tag: "2년차 · 콘텐츠디자이너", text: "사내 동호회 지원 덕분에 타 팀 동료들과도 금방 친해졌어요.", pros: "합정역 근처라 출퇴근과 맛집 모두 좋음", cons: "자유로운 만큼 스스로 일정 관리가 중요" }
+        ],
+        photos: [
+          { label: "크리에이티브 존", url: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80" },
+          { label: "워크스테이션", url: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80" },
+          { label: "팀 협업 라운지", url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["디자인", "마케팅/미디어", "컴퓨터공학"],
+        roles: ["UX/UI 디자인", "프론트엔드/백엔드 개발"],
+        benefits: ["연차 자율 사용", "듀얼 모니터·타블렛 지급", "야근 택시비 지원", "동호회 지원"],
+        intro: "교육용 인터랙티브 콘텐츠와 웹 플랫폼 UI를 제작하는 크리에이티브 스튜디오입니다. 개발자와 디자이너가 긴밀히 협업합니다.",
+        whyGoodForGrads: "디자이너와 개발자 간 협업 프로세스를 탄탄하게 익힐 수 있어 커리어 초반 성장에 유리합니다.",
+        matchReason: "시각 디자인과 디지털 프로덕트 제작에 모두 흥미가 있는 분에게 최적입니다.",
+        mismatchReason: "시즌별 프로젝트 몰림 시기가 있어 일정 관리 역량이 요구됩니다."
+      },
+      {
+        id: 10,
+        name: "메디케어링크",
+        industry: "바이오/헬스케어",
+        size: "강소기업 · 직원 78명",
+        role: "영업/사업개발",
+        location: "서울 송파구",
+        address: "서울특별시 송파구 법원로 128 SK V1 GL메트로시티 A동 10층",
+        subway: "8호선 문정역 3번 출구 도보 4분",
+        mapStation: "문정역",
+        mapRoad: "법원로",
+        salary: "초봉 3,700만원 ~",
+        workStyle: "시차출퇴근제",
+        deadline: "2026-12-27",
+        badge: "워라밸 우수",
+        growthPoints: ["전국 1,200여 병·의원 제휴 네트워크", "헬스케어 플랫폼 부문 브랜드 대상", "자격증 취득비·가족 건강검진 지원"],
+        cultureTags: ["#시차출퇴근", "#워라밸", "#안정적성장", "#건강검진"],
+        onboarding: "의료 도메인 교육(2주) 후 병원 고객 상담 시뮬레이션 진행",
+        reviews: [
+          { tag: "1년차 · 사업개발", text: "헬스케어 분야의 안정성과 시차출퇴근 덕분에 만족도가 높습니다.", pros: "체계적인 온보딩과 자격증 지원", cons: "병원 고객 특성상 격식 있는 소통이 필요" },
+          { tag: "3년차 · B2B 영업", text: "가족 건강검진 할인과 휴양시설 복지 덕분에 오래 다니기 좋습니다.", pros: "야근이 적고 문정역과 가까움", cons: "초기 관계 형성에 시간이 다소 걸림" }
+        ],
+        photos: [
+          { label: "송파 본사 외관", url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" },
+          { label: "헬스케어 팀 공간", url: "https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=900&q=80" },
+          { label: "고객 미팅룸", url: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80" }
+        ],
+        majors: ["생명공학", "경영/경제", "마케팅/미디어"],
+        roles: ["영업/사업개발", "마케팅/기획"],
+        benefits: ["가족 건강검진 할인", "자격증 취득 지원", "점심 식대 지원", "휴양시설 이용"],
+        intro: "전국 병·의원을 연결하는 원격 진료 보조 및 환자 예약 관리 플랫폼을 운영하는 헬스케어 강소기업입니다.",
+        whyGoodForGrads: "의료·헬스케어 도메인 지식을 쌓으며 안정적인 B2B 사업개발 커리어를 시작할 수 있습니다.",
+        matchReason: "헬스케어 산업에 관심 있는 경영·생명공학 전공자에게 좋은 출발점입니다.",
+        mismatchReason: "병원 고객 대상 B2B 영업 특성상 초기 관계 형성에 시간이 다소 걸릴 수 있습니다."
+      }
+    ];
+
+    // ---------- Constants & App State ----------
+    const MAJORS = ["컴퓨터공학", "디자인", "경영/경제", "마케팅/미디어", "생명공학", "화학/신소재", "전자/기계공학"];
+    const ROLES = ["프론트엔드/백엔드 개발", "UX/UI 디자인", "데이터 분석", "마케팅/기획", "연구개발(R&D)", "영업/사업개발"];
+    const INDUSTRIES = ["전체", "IT/소프트웨어", "디자인/콘텐츠", "바이오/헬스케어", "친환경/에너지", "마케팅/커머스", "제조/로봇"];
+    const STATUS_STEPS = [
+      { key: 'checked', label: '공고 확인' },
+      { key: 'writing', label: '자소서 작성' },
+      { key: 'applied', label: '지원 완료' }
+    ];
+
+    const state = {
+      currentView: 'home',
+      selectedIndustry: '전체',
+      selectedInterest: 'all',
+      selectedMajor: '',
+      selectedRole: '',
+      favFilter: 'all',
+      favSort: 'deadline',
+      favorites: JSON.parse(localStorage.getItem('jobit_favorites') || '[]'),
+      applicationStatus: JSON.parse(localStorage.getItem('jobit_app_status') || '{}'),
+      applicationNotes: JSON.parse(localStorage.getItem('jobit_app_notes') || '{}'),
+      profile: JSON.parse(localStorage.getItem('jobit_profile') || '{"name":"김잡잇","major":"컴퓨터공학","role":"프론트엔드/백엔드 개발","pref":"유연근무 · 성장 환경"}')
+    };
+
+    // ---------- Interest Categories & Related Jobs (Colorful Themes) ----------
+    const INTEREST_FIELDS = [
+      {
+        id: "cooking",
+        name: "요리",
+        emoji: "🍳",
+        gradient: "from-orange-500 to-amber-400",
+        softBg: "bg-orange-50/70 border-orange-200/80",
+        chipActive: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm",
+        chipInactive: "bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200/60",
+        accentText: "text-orange-600",
+        dotColor: "bg-orange-500",
+        color: "bg-orange-100 text-orange-700 border-orange-200",
+        desc: "식재료, 레시피, 외식 브랜드, 푸드 콘텐츠와 연결되는 다양한 직업입니다.",
+        jobs: [
+          { title: "셰프 · 조리사", detail: "호텔·레스토랑·카페 메뉴 조리 및 주방 총괄" },
+          { title: "푸드스타일리스트", detail: "방송·광고·화보용 음식 연출 및 촬영 세팅" },
+          { title: "메뉴 개발자(R&D)", detail: "프랜차이즈·식품기업 신메뉴 레시피 연구" },
+          { title: "파티시에 · 베이커", detail: "디저트, 제과·제빵 전문 제작 및 매장 운영" }
+        ]
+      },
+      {
+        id: "travel",
+        name: "여행",
+        emoji: "✈️",
+        gradient: "from-sky-500 to-cyan-400",
+        softBg: "bg-sky-50/70 border-sky-200/80",
+        chipActive: "bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-sm",
+        chipInactive: "bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/60",
+        accentText: "text-sky-600",
+        dotColor: "bg-sky-500",
+        color: "bg-sky-100 text-sky-700 border-sky-200",
+        desc: "국내외 여행 기획, 항공, 관광, 숙박 서비스와 관련된 직업입니다.",
+        jobs: [
+          { title: "여행 상품 기획자(MD)", detail: "테마 여행 코스, 패키지 및 체험 상품 기획" },
+          { title: "항공 승무원", detail: "기내 안전 관리 및 글로벌 승객 서비스 제공" },
+          { title: "관광통역안내사 · 가이드", detail: "외국인·내국인 여행객에게 역사·문화 안내" },
+          { title: "호텔리어 · 리조트 매니저", detail: "숙박 예약, 컨시어지 및 고객 경험 관리" }
+        ]
+      },
+      {
+        id: "youtube",
+        name: "유튜브",
+        emoji: "🎬",
+        gradient: "from-rose-500 to-red-500",
+        softBg: "bg-rose-50/70 border-rose-200/80",
+        chipActive: "bg-gradient-to-r from-rose-500 to-red-500 text-white shadow-sm",
+        chipInactive: "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60",
+        accentText: "text-rose-600",
+        dotColor: "bg-rose-500",
+        color: "bg-rose-100 text-rose-700 border-rose-200",
+        desc: "영상 기획부터 촬영, 편집, 채널 성장까지 유튜브 생태계와 관련된 직업입니다.",
+        jobs: [
+          { title: "영상 편집자", detail: "컷 편집, 자막, 모션 그래픽 및 사운드 작업" },
+          { title: "유튜브 PD · 작가", detail: "콘텐츠 아이디어 기획, 대본 작성 및 촬영 총괄" },
+          { title: "썸네일 디자이너", detail: "클릭률을 높이는 채널 대표 이미지 제작" },
+          { title: "채널 매니저(MCN)", detail: "조회수 분석, 광고 협찬 연결 및 일정 관리" }
+        ]
+      },
+      {
+        id: "creator",
+        name: "크리에이터",
+        emoji: "✨",
+        gradient: "from-purple-500 to-fuchsia-500",
+        softBg: "bg-purple-50/70 border-purple-200/80",
+        chipActive: "bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white shadow-sm",
+        chipInactive: "bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/60",
+        accentText: "text-purple-600",
+        dotColor: "bg-purple-500",
+        color: "bg-purple-100 text-purple-700 border-purple-200",
+        desc: "SNS, 라이브 방송, 굿즈, 브랜디드 콘텐츠로 팬과 소통하는 직업입니다.",
+        jobs: [
+          { title: "1인 콘텐츠 크리에이터", detail: "릴스·쇼츠·블로그 등 나만의 채널 콘텐츠 제작" },
+          { title: "인플루언서 마케터", detail: "브랜드와 크리에이터 협업 캠페인 기획·운영" },
+          { title: "라이브 커머스 쇼호스트", detail: "실시간 방송으로 제품 소개 및 고객 소통" },
+          { title: "웹툰·일러스트 작가", detail: "디지털 캐릭터, 컷툰 및 굿즈 IP 제작" }
+        ]
+      },
+      {
+        id: "design",
+        name: "디자인",
+        emoji: "🎨",
+        gradient: "from-pink-500 to-rose-400",
+        softBg: "bg-pink-50/70 border-pink-200/80",
+        chipActive: "bg-gradient-to-r from-pink-500 to-rose-400 text-white shadow-sm",
+        chipInactive: "bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200/60",
+        accentText: "text-pink-600",
+        dotColor: "bg-pink-500",
+        color: "bg-pink-100 text-pink-700 border-pink-200",
+        desc: "웹·앱 화면부터 브랜드, 제품, 공간까지 시각적 가치를 만드는 직업입니다.",
+        jobs: [
+          { title: "UX/UI 디자이너", detail: "모바일 앱·웹사이트의 편리한 화면과 흐름 설계" },
+          { title: "그래픽 · 브랜드 디자이너", detail: "로고, 포스터, 패키지 및 브랜드 아이덴티티 제작" },
+          { title: "3D · 모션 디자이너", detail: "입체 캐릭터, 제품 렌더링 및 애니메이션 제작" },
+          { title: "제품 · 공간 디자이너", detail: "가구·전자기기 외형 및 인테리어 공간 기획" }
+        ]
+      },
+      {
+        id: "ai",
+        name: "AI",
+        emoji: "🤖",
+        gradient: "from-indigo-500 to-violet-500",
+        softBg: "bg-indigo-50/70 border-indigo-200/80",
+        chipActive: "bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm",
+        chipInactive: "bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/60",
+        accentText: "text-indigo-600",
+        dotColor: "bg-indigo-500",
+        color: "bg-indigo-100 text-indigo-700 border-indigo-200",
+        desc: "인공지능 모델 개발, 데이터 분석, 생성형 AI 활용 서비스와 관련된 직업입니다.",
+        jobs: [
+          { title: "AI · 머신러닝 엔지니어", detail: "딥러닝 모델 학습, 추천 알고리즘 및 챗봇 개발" },
+          { title: "데이터 분석가 · 사이언티스트", detail: "대규모 데이터 패턴 분석 및 예측 인사이트 도출" },
+          { title: "프롬프트 엔지니어", detail: "생성형 AI 답변 품질을 높이는 질문·워크플로우 설계" },
+          { title: "AI 서비스 기획자(PM)", detail: "AI 기술을 실제 앱·웹 기능으로 연결하고 기획" }
+        ]
+      },
+      {
+        id: "medical",
+        name: "의료",
+        emoji: "🏥",
+        gradient: "from-emerald-500 to-teal-400",
+        softBg: "bg-emerald-50/70 border-emerald-200/80",
+        chipActive: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm",
+        chipInactive: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60",
+        accentText: "text-emerald-600",
+        dotColor: "bg-emerald-500",
+        color: "bg-emerald-100 text-emerald-700 border-emerald-200",
+        desc: "건강, 치료, 재활, 디지털 헬스케어 등 생명을 돌보는 직업입니다.",
+        jobs: [
+          { title: "의사 · 간호사", detail: "진료, 치료, 환자 간호 및 건강 상태 모니터링" },
+          { title: "물리치료사 · 작업치료사", detail: "재활 운동, 통증 완화 및 일상 회복 지원" },
+          { title: "임상병리사 · 방사선사", detail: "혈액·유전자 검사 및 MRI·CT 영상 촬영" },
+          { title: "디지털 헬스케어 연구원", detail: "의료 기기, 진단 키트 및 건강 관리 앱 개발" }
+        ]
+      },
+      {
+        id: "sports",
+        name: "스포츠",
+        emoji: "⚽",
+        gradient: "from-amber-500 to-lime-500",
+        softBg: "bg-amber-50/70 border-amber-200/80",
+        chipActive: "bg-gradient-to-r from-amber-500 to-lime-500 text-white shadow-sm",
+        chipInactive: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200/60",
+        accentText: "text-amber-600",
+        dotColor: "bg-amber-500",
+        color: "bg-amber-100 text-amber-700 border-amber-200",
+        desc: "경기, 트레이닝, 재활, 스포츠 마케팅과 데이터 분석에 관련된 직업입니다.",
+        jobs: [
+          { title: "스포츠 트레이너 · 코치", detail: "선수 및 일반인 체력·기술 훈련 지도" },
+          { title: "스포츠 데이터 분석가", detail: "경기 영상·기록 데이터로 전술 및 성과 분석" },
+          { title: "스포츠 마케터 · 에이전트", detail: "구단 홍보, 스폰서십 및 선수 계약 관리" },
+          { title: "운동처방사 · 재활 전문가", detail: "부상 예방 및 맞춤 운동 프로그램 설계" }
+        ]
+      }
+    ];
+
+    // ---------- Initialization & Navigation ----------
+    function init() {
+      navigateTo('home');
+      renderIndustryChips();
+      renderInterestChips();
+      renderInterests();
+      renderMatchSelectors();
+      renderHomeRecommended();
+      renderExplore();
+      renderFavorites();
+      renderProfile();
+      updateFavBadges();
+    }
+
+    function navigateTo(view) {
+      state.currentView = view;
+      const views = ['home', 'explore', 'interests', 'match', 'favorites', 'mypage'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `desktop-nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 ${
+          active ? 'bg-white text-brandBlue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
+          active ? 'text-brandBlue-700' : 'text-slate-500'
+        }`;
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleNotifications(force) {
+      const panel = document.getElementById('notif-panel');
+      if (!panel) return;
+      const shouldShow = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldShow);
+    }
+
+    // ---------- Deadline Helper ----------
+    function getDeadlineInfo(deadline) {
+      if (!deadline || deadline === '상시채용') {
+        return { label: '상시채용', days: 999, badgeClass: 'bg-emerald-50 text-emerald-700' };
+      }
+      const today = new Date(TODAY_STR + 'T00:00:00');
+      const target = new Date(deadline + 'T00:00:00');
+      const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      if (diff < 0) return { label: '마감', days: diff, badgeClass: 'bg-slate-200 text-slate-600' };
+      if (diff === 0) return { label: '오늘 마감', days: 0, badgeClass: 'bg-brandRed-600 text-white' };
+      if (diff <= 3) return { label: `D-${diff}`, days: diff, badgeClass: 'bg-brandRed-600 text-white' };
+      return { label: `D-${diff}`, days: diff, badgeClass: 'bg-brandBlue-50 text-brandBlue-700' };
+    }
+
+    // ---------- Shared Company Card ----------
+    function createCompanyCard(c) {
+      const isFav = state.favorites.includes(c.id);
+      const dInfo = getDeadlineInfo(c.deadline);
+      return `
+        <article onclick="openCompanyModal(${c.id})" class="job-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm cursor-pointer flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold text-brandBlue-700 bg-brandBlue-50 px-2.5 py-1 rounded-lg">${c.industry}</span>
+                <span class="text-[11px] font-bold ${dInfo.badgeClass} px-2 py-1 rounded-lg">${dInfo.label}</span>
+              </div>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); toggleFavorite(${c.id}, this);"
+                aria-label="즐겨찾기"
+                class="p-1.5 -mr-1 -mt-1 rounded-xl hover:bg-brandRed-50 transition"
+              >
+                <svg class="w-5 h-5 ${isFav ? 'text-brandRed-600 fill-brandRed-600' : 'text-slate-400'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </button>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">${c.name}</h3>
+            <p class="text-sm font-semibold text-brandBlue-700 mt-0.5">${c.role}</p>
+            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">${c.intro}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <span class="font-medium truncate">${c.location} · ${c.salary}</span>
+            <span class="font-bold text-brandBlue-700 shrink-0 ml-2">상세 보기 →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    // ---------- Home & Explore Rendering ----------
+    function renderHomeRecommended() {
+      const grid = document.getElementById('home-recommended-grid');
+      if (!grid) return;
+      grid.innerHTML = COMPANIES.slice(0, 6).map(createCompanyCard).join('');
+    }
+
+    function handleHomeSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('home-search-input').value.trim();
+      document.getElementById('explore-search-input').value = q;
+      state.selectedIndustry = '전체';
+      renderIndustryChips();
+      renderExplore();
+      navigateTo('explore');
+    }
+
+    function quickSearch(keyword) {
+      document.getElementById('explore-search-input').value = keyword;
+      state.selectedIndustry = '전체';
+      renderIndustryChips();
+      renderExplore();
+      navigateTo('explore');
+    }
+
+    function renderIndustryChips() {
+      const container = document.getElementById('industry-chips');
+      if (!container) return;
+      container.innerHTML = INDUSTRIES.map(ind => {
+        const active = state.selectedIndustry === ind;
+        return `
+          <button
+            type="button"
+            onclick="selectIndustry('${ind}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 ${
+              active ? 'bg-brandBlue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }"
+          >${ind}</button>
+        `;
+      }).join('');
+    }
+
+    function selectIndustry(ind) {
+      state.selectedIndustry = ind;
+      renderIndustryChips();
+      renderExplore();
+    }
+
+    function resetExploreFilters() {
+      state.selectedIndustry = '전체';
+      document.getElementById('explore-search-input').value = '';
+      renderIndustryChips();
+      renderExplore();
+    }
+
+    function renderExplore() {
+      const grid = document.getElementById('explore-grid');
+      const empty = document.getElementById('explore-empty');
+      const countEl = document.getElementById('explore-count');
+      if (!grid || !empty || !countEl) return;
+
+      const q = (document.getElementById('explore-search-input').value || '').trim().toLowerCase();
+      const filtered = COMPANIES.filter(c => {
+        const matchInd = state.selectedIndustry === '전체' || c.industry === state.selectedIndustry;
+        const text = `${c.name} ${c.industry} ${c.role} ${c.location} ${c.workStyle} ${c.benefits.join(' ')}`.toLowerCase();
+        const matchQ = !q || text.includes(q);
+        return matchInd && matchQ;
+      });
+
+      countEl.textContent = filtered.length;
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(createCompanyCard).join('');
+      }
+    }
+
+    // ---------- Render Interest Fields & Jobs (Colorful Cards) ----------
+    function renderInterestChips() {
+      const container = document.getElementById('interest-chips');
+      if (!container) return;
+      const allActive = state.selectedInterest === 'all';
+      const allBtn = `
+        <button
+          type="button"
+          onclick="selectInterest('all')"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 flex items-center gap-1.5 ${
+            allActive
+              ? 'bg-gradient-to-r from-slate-800 to-slate-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
+          }"
+        >
+          <span>🌈</span>
+          <span>전체 보기</span>
+        </button>
+      `;
+
+      container.innerHTML = allBtn + INTEREST_FIELDS.map(f => {
+        const active = state.selectedInterest === f.id;
+        return `
+          <button
+            type="button"
+            onclick="selectInterest('${f.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 flex items-center gap-1.5 ${
+              active ? f.chipActive : f.chipInactive
+            }"
+          >
+            <span>${f.emoji}</span>
+            <span>${f.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectInterest(id) {
+      state.selectedInterest = id;
+      renderInterestChips();
+      renderInterests();
+    }
+
+    function renderInterests() {
+      const grid = document.getElementById('interests-grid');
+      const countEl = document.getElementById('interests-count');
+      if (!grid || !countEl) return;
+
+      const list = state.selectedInterest === 'all'
+        ? INTEREST_FIELDS
+        : INTEREST_FIELDS.filter(f => f.id === state.selectedInterest);
+
+      countEl.textContent = list.length;
+
+      grid.innerHTML = list.map(f => `
+        <article class="bg-white rounded-3xl border ${f.softBg} overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <!-- Colorful Gradient Top Header -->
+          <div class="bg-gradient-to-r ${f.gradient} px-5 py-4 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/25 backdrop-blur border border-white/30 flex items-center justify-center text-2xl shrink-0">
+                ${f.emoji}
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold tracking-tight">${f.name}</h2>
+                <p class="text-[11px] font-semibold text-white/90">관련 직업 ${f.jobs.length}개 · AI 상담 가능</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openCounselorModal('${f.id}')"
+              class="px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm transition shrink-0 flex items-center gap-1"
+            >
+              <span>💬</span> AI 상담
+            </button>
+          </div>
+
+          <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">${f.desc}</p>
+
+              <!-- Related Jobs List (Click any job to chat with AI Counselor) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${f.jobs.map(job => `
+                  <button
+                    type="button"
+                    onclick="openCounselorModal('${f.id}', '${job.title.replace(/'/g, "\\'")}')"
+                    class="text-left rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-sm p-3.5 transition group"
+                  >
+                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full ${f.dotColor} shrink-0"></span>
+                        <h3 class="text-sm font-bold text-slate-900 truncate">${job.title}</h3>
+                      </div>
+                      <span class="text-[10px] font-bold ${f.accentText} opacity-75 group-hover:opacity-100 shrink-0">상담 →</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-snug">${job.detail}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openCounselorModal('${f.id}')"
+              class="w-full py-2.5 rounded-2xl bg-gradient-to-r ${f.gradient} text-white font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 transition flex items-center justify-center gap-1.5"
+            >
+              <span>🤖</span> ${f.name} 분야 AI 상담원과 대화하기
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ---------- AI Career Counselor Modal & Gemini API Integration ----------
+    let counselorState = {
+      fieldId: null,
+      jobTitle: null,
+      history: [],
+      isLoading: false
+    };
+
+    function openCounselorModal(fieldId, jobTitle = '') {
+      const field = INTEREST_FIELDS.find(f => f.id === fieldId);
+      if (!field) return;
+
+      counselorState.fieldId = field.id;
+      counselorState.jobTitle = jobTitle;
+      counselorState.isLoading = false;
+
+      // Update Header Gradient & Text
+      const header = document.getElementById('ai-chat-header');
+      header.className = `px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0 bg-gradient-to-r ${field.gradient}`;
+      document.getElementById('ai-chat-emoji').textContent = field.emoji;
+      document.getElementById('ai-chat-title').textContent = jobTitle
+        ? `${jobTitle} AI 상담원`
+        : `${field.name} 분야 AI 상담원`;
+      document.getElementById('ai-chat-subtitle').textContent = jobTitle
+        ? `${field.name} 분야 · 직업 정보 및 준비 방법 안내`
+        : `${field.name} 관련 직업, 자격증, 진로 준비를 물어보세요`;
+
+      // Greeting message
+      const greeting = jobTitle
+        ? `안녕하세요! 저는 잡잇(Job It)의 AI 진로 상담원입니다.\n**${field.name}** 분야의 **${jobTitle}** 직업에 대해 궁금한 점을 편하게 질문해 주세요.\n\n예를 들어 어떤 일을 하는지, 필요한 자격증이나 포트폴리오, 고등학교·대학교 때 해두면 좋은 활동 등을 알려드릴 수 있습니다.`
+        : `안녕하세요! 저는 잡잇(Job It)의 AI 진로 상담원입니다.\n**${field.name}** 분야에는 ${field.jobs.map(j => j.title).join(', ')} 같은 직업이 있어요.\n\n어떤 직업이 나에게 맞을지, 어떻게 준비하면 좋을지 편하게 물어보세요!`;
+
+      counselorState.history = [{ role: 'model', text: greeting }];
+
+      // Render quick question chips
+      const quickQuestions = jobTitle
+        ? [
+            `${jobTitle}은 하루에 주로 어떤 일을 하나요?`,
+            `어떤 자격증이나 역량이 필요한가요?`,
+            `학생 때 미리 해두면 좋은 활동은?`
+          ]
+        : [
+            `${field.name} 분야에서 인기 있는 직업은?`,
+            `지금부터 준비할 수 있는 활동 알려줘`,
+            `나에게 맞는 직업을 고르는 기준은?`
+          ];
+
+      document.getElementById('ai-quick-chips').innerHTML = quickQuestions.map(q => `
+        <button
+          type="button"
+          onclick="sendQuickQuestion('${q.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition shrink-0 border border-slate-200"
+        >${q}</button>
+      `).join('');
+
+      renderCounselorMessages();
+
+      const modal = document.getElementById('ai-counselor-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('ai-chat-input').focus(), 100);
+    }
+
+    function closeCounselorModal() {
+      const modal = document.getElementById('ai-counselor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetCounselorChat() {
+      if (counselorState.fieldId) {
+        openCounselorModal(counselorState.fieldId, counselorState.jobTitle);
+        showToast('상담 대화가 초기화되었습니다.');
+      }
+    }
+
+    document.getElementById('ai-counselor-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'ai-counselor-modal') closeCounselorModal();
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatChatText(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    function renderCounselorMessages() {
+      const container = document.getElementById('ai-chat-messages');
+      const field = INTEREST_FIELDS.find(f => f.id === counselorState.fieldId);
+
+      container.innerHTML = counselorState.history.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[82%] rounded-2xl rounded-tr-sm bg-gradient-to-r ${field ? field.gradient : 'from-indigo-600 to-purple-600'} text-white px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm">
+                ${formatChatText(msg.text)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm shrink-0 shadow-sm">
+              ${field ? field.emoji : '🤖'}
+            </div>
+            <div class="max-w-[82%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 text-slate-800 px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm">
+              ${formatChatText(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (counselorState.isLoading) {
+        container.innerHTML += `
+          <div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm shrink-0 shadow-sm">
+              ${field ? field.emoji : '🤖'}
+            </div>
+            <div class="rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-4 py-3 flex items-center gap-1.5 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-slate-400 typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-400 typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-400 typing-dot"></span>
+            </div>
+          </div>
+        `;
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendQuickQuestion(q) {
+      document.getElementById('ai-chat-input').value = q;
+      handleCounselorSend(new Event('submit'));
+    }
+
+    function getFallbackCounselorReply(field, jobTitle, userText) {
+      const q = userText.toLowerCase();
+      const target = jobTitle || field.name;
+
+      if (q.includes('자격증') || q.includes('역량') || q.includes('스펙')) {
+        return `**${target}** 준비에는 관련 기초 자격증과 함께 작은 결과물(포트폴리오, 프로젝트 기록)을 모아두는 것이 큰 도움이 됩니다.\n\n• **기초 지식:** ${field.name} 관련 책, 무료 강의, 공식 가이드 살펴보기\n• **실무 감각:** 학교 동아리, 공모전, 개인 SNS/블로그에 과정 기록하기\n• **소통 능력:** 팀 프로젝트에서 협업하고 발표하는 경험 쌓기`;
+      }
+      if (q.includes('하루') || q.includes('어떤 일') || q.includes('업무')) {
+        return `**${target}**은(는) 보통 기획·제작·협업이 조화롭게 이루어지는 직업이에요.\n\n1. **오전:** 일정 및 목표 확인, 자료 조사, 팀 회의\n2. **오후:** 핵심 실무(${field.jobs.map(j => j.title).slice(0, 2).join(', ')} 관련 작업) 진행\n3. **마무리:** 결과물 점검 및 피드백 반영, 다음 날 계획 정리`;
+      }
+      if (q.includes('활동') || q.includes('준비') || q.includes('학생') || q.includes('미리')) {
+        return `지금부터 **${field.name}** 분야를 탐색하기 위해 해볼 수 있는 활동들이에요!\n\n• **작은 체험:** 관심 있는 직업의 브이로그나 현직자 인터뷰 찾아보기\n• **미니 프로젝트:** 직접 레시피/영상/디자인/데이터 분석 등 작은 결과물 1개 만들어 보기\n• **동아리·대회:** 학교 진로 체험이나 교내·외 공모전에 가볍게 도전하기`;
+      }
+      return `좋은 질문이에요! **${target}**에 대해 함께 살펴보겠습니다.\n\n${field.desc}\n더 구체적으로 **필요한 자격증**, **하루 일과**, **학생 때 해두면 좋은 활동** 중에서 궁금한 내용을 물어보시면 자세히 안내해 드릴게요.`;
+    }
+
+    async function handleCounselorSend(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (counselorState.isLoading) return;
+
+      const input = document.getElementById('ai-chat-input');
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      input.value = '';
+      counselorState.history.push({ role: 'user', text: userText });
+      counselorState.isLoading = true;
+      renderCounselorMessages();
+
+      const field = INTEREST_FIELDS.find(f => f.id === counselorState.fieldId);
+      const jobTitle = counselorState.jobTitle;
+      const target = jobTitle ? `${field.name} 분야의 ${jobTitle}` : `${field.name} 분야`;
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const systemPrompt = `당신은 '잡잇(Job It)' 웹앱의 친절하고 객관적인 AI 진로·직업 상담원입니다. 현재 학생과 '${target}'에 대해 대화하고 있습니다.
+규칙:
+- 스스로를 AI 진로 상담원으로 명확히 인지하며 인간인 것처럼 감정이나 개인 경험을 지어내지 마세요.
+- 10대 학생·대학생이 이해하기 쉽게 따뜻하고 명확한 존댓말로 답변하세요.
+- 답변은 핵심 위주로 3~5줄 이내, 필요 시 짧은 글머리 기호(•)와 **굵은 글씨**로 가독성 있게 정리하세요.
+- 직무 정보, 필요한 역량/자격증, 지금 해볼 수 있는 작은 활동, 관련 대학 전공/진로 경로 등을 균형 있게 안내하세요.`;
+
+        const contents = counselorState.history.slice(-8).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          })
+        });
+
+        if (!response.ok) throw new Error('API request failed');
+        const result = await response.json();
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (replyText) {
+          counselorState.history.push({ role: 'model', text: replyText.trim() });
+        } else {
+          throw new Error('Empty response');
+        }
+      } catch (err) {
+        const fallback = getFallbackCounselorReply(field, jobTitle, userText);
+        counselorState.history.push({ role: 'model', text: fallback });
+      } finally {
+        counselorState.isLoading = false;
+        renderCounselorMessages();
+      }
+    }
+
+    // ---------- Favorites ----------
+    function toggleFavorite(id, btnEl) {
+      const idx = state.favorites.indexOf(id);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast('즐겨찾기에서 해제되었습니다.');
+      } else {
+        state.favorites.push(id);
+        showToast('관심 기업 즐겨찾기에 저장되었습니다!');
+        if (btnEl) {
+          btnEl.classList.remove('heart-pop');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('heart-pop');
+        }
+      }
+      localStorage.setItem('jobit_favorites', JSON.stringify(state.favorites));
+      updateFavBadges();
+      renderHomeRecommended();
+      renderExplore();
+      renderFavorites();
+      if (!document.getElementById('match-step-result').classList.contains('hidden')) {
+        renderMatchResults();
+      }
+    }
+
+    function updateFavBadges() {
+      const count = state.favorites.length;
+      const desktopBadge = document.getElementById('desktop-fav-count');
+      const mobileBadge = document.getElementById('mobile-fav-badge');
+      const favPageCount = document.getElementById('fav-page-count');
+      const mypageFavCount = document.getElementById('mypage-fav-count');
+
+      desktopBadge.textContent = count;
+      desktopBadge.classList.toggle('hidden', count === 0);
+      mobileBadge.textContent = count;
+      mobileBadge.classList.toggle('hidden', count === 0);
+      if (favPageCount) favPageCount.textContent = count;
+      if (mypageFavCount) mypageFavCount.textContent = count;
+    }
+
+    function renderFavorites() {
+      const favIds = state.favorites;
+      // Ensure default status for saved favorites
+      favIds.forEach(id => {
+        if (!state.applicationStatus[id]) state.applicationStatus[id] = 'checked';
+      });
+
+      const allFavs = COMPANIES.filter(c => favIds.includes(c.id));
+      const statAll = allFavs.length;
+      const statChecked = allFavs.filter(c => (state.applicationStatus[c.id] || 'checked') === 'checked').length;
+      const statWriting = allFavs.filter(c => state.applicationStatus[c.id] === 'writing').length;
+      const statApplied = allFavs.filter(c => state.applicationStatus[c.id] === 'applied').length;
+
+      document.getElementById('fav-stat-all').textContent = statAll;
+      document.getElementById('fav-stat-checked').textContent = statChecked;
+      document.getElementById('fav-stat-writing').textContent = statWriting;
+      document.getElementById('fav-stat-applied').textContent = statApplied;
+
+      // Render filter tabs
+      const tabs = [
+        { key: 'all', label: `전체 (${statAll})` },
+        { key: 'checked', label: `공고 확인 (${statChecked})` },
+        { key: 'writing', label: `자소서 작성 (${statWriting})` },
+        { key: 'applied', label: `지원 완료 (${statApplied})` }
+      ];
+      document.getElementById('fav-filter-tabs').innerHTML = tabs.map(t => `
+        <button
+          type="button"
+          onclick="setFavStatusFilter('${t.key}')"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition shrink-0 ${
+            state.favFilter === t.key
+              ? 'bg-brandBlue-700 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }"
+        >${t.label}</button>
+      `).join('');
+
+      let list = allFavs.filter(c => {
+        if (state.favFilter === 'all') return true;
+        return (state.applicationStatus[c.id] || 'checked') === state.favFilter;
+      });
+
+      if (state.favSort === 'deadline') {
+        list.sort((a, b) => getDeadlineInfo(a.deadline).days - getDeadlineInfo(b.deadline).days);
+      }
+
+      const grid = document.getElementById('favorites-grid');
+      const empty = document.getElementById('favorites-empty');
+      const emptyTitle = document.getElementById('favorites-empty-title');
+      const emptyDesc = document.getElementById('favorites-empty-desc');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        if (allFavs.length > 0) {
+          emptyTitle.textContent = '해당 단계에 속한 기업이 없습니다';
+          emptyDesc.textContent = '다른 상태 탭을 선택해 저장된 관심 기업을 확인해 보세요.';
+        } else {
+          emptyTitle.textContent = '아직 즐겨찾기한 기업이 없습니다';
+          emptyDesc.textContent = '관심 있는 기업 카드의 하트 버튼을 눌러 나만의 지원 리스트를 만들어 보세요.';
+        }
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(c => {
+        const dInfo = getDeadlineInfo(c.deadline);
+        const currentStatus = state.applicationStatus[c.id] || 'checked';
+        const memo = state.applicationNotes[c.id] || '';
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div onclick="openCompanyModal(${c.id})" class="cursor-pointer">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-brandBlue-700 bg-brandBlue-50 px-2.5 py-1 rounded-lg">${c.industry}</span>
+                  <span class="text-[11px] font-bold ${dInfo.badgeClass} px-2 py-1 rounded-lg">${dInfo.label}</span>
+                  ${c.deadline !== '상시채용' ? `<span class="text-[11px] text-slate-400 font-medium">(${c.deadline} 마감)</span>` : ''}
+                </div>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); toggleFavorite(${c.id}, this);"
+                  aria-label="즐겨찾기 해제"
+                  class="p-1.5 -mr-1 -mt-1 rounded-xl hover:bg-brandRed-50 transition"
+                >
+                  <svg class="w-5 h-5 text-brandRed-600 fill-brandRed-600" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </button>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900">${c.name}</h3>
+              <p class="text-sm font-semibold text-brandBlue-700">${c.role} · <span class="text-slate-500 font-normal text-xs">${c.location} · ${c.salary}</span></p>
+            </div>
+
+            <!-- 3-Step Checklist Stepper -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>지원 체크리스트</span>
+                <span class="text-brandBlue-700">${STATUS_STEPS.find(s => s.key === currentStatus).label}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${STATUS_STEPS.map((step, idx) => {
+                  const active = currentStatus === step.key;
+                  const stepIdx = STATUS_STEPS.findIndex(s => s.key === currentStatus);
+                  const passed = idx <= stepIdx;
+                  return `
+                    <button
+                      type="button"
+                      onclick="setAppStatus(${c.id}, '${step.key}')"
+                      class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition border ${
+                        active
+                          ? (step.key === 'applied'
+                              ? 'bg-brandRed-600 text-white border-brandRed-600 shadow-sm'
+                              : 'bg-brandBlue-700 text-white border-brandBlue-700 shadow-sm')
+                          : passed
+                            ? 'bg-blue-50 text-brandBlue-700 border-blue-200'
+                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                      }"
+                    >
+                      ${active ? '● ' : passed ? '✓ ' : ''}${step.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Personal Memo Input -->
+              <div>
+                <input
+                  type="text"
+                  value="${memo.replace(/"/g, '&quot;')}"
+                  oninput="saveAppNote(${c.id}, this.value)"
+                  placeholder="간단 메모 입력 (예: 포트폴리오 PDF 첨부, 면접 예상 질문)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brandBlue-600"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openCompanyModal(${c.id})"
+              class="w-full py-2 rounded-xl bg-slate-100 hover:bg-brandBlue-700 text-slate-700 hover:text-white font-bold text-xs transition"
+            >
+              상세 정보 · 사진 · 위치 · 후기 보기
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setFavStatusFilter(filter) {
+      state.favFilter = filter;
+      renderFavorites();
+    }
+
+    function setFavSort(sortVal) {
+      state.favSort = sortVal;
+      renderFavorites();
+    }
+
+    function setAppStatus(companyId, statusKey) {
+      state.applicationStatus[companyId] = statusKey;
+      localStorage.setItem('jobit_app_status', JSON.stringify(state.applicationStatus));
+      const label = STATUS_STEPS.find(s => s.key === statusKey).label;
+      showToast(`지원 상태가 '${label}'(으)로 변경되었습니다.`);
+      renderFavorites();
+    }
+
+    function saveAppNote(companyId, text) {
+      state.applicationNotes[companyId] = text;
+      localStorage.setItem('jobit_app_notes', JSON.stringify(state.applicationNotes));
+    }
+
+    // ---------- Personalized Match ----------
+    function renderMatchSelectors() {
+      document.getElementById('major-options').innerHTML = MAJORS.map(m => `
+        <button
+          type="button"
+          onclick="pickMajor('${m}')"
+          data-major="${m}"
+          class="major-btn px-3.5 py-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center ${
+            state.selectedMajor === m
+              ? 'border-brandBlue-700 bg-brandBlue-50 text-brandBlue-700 ring-2 ring-brandBlue-200'
+              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white hover:border-slate-300'
+          }"
+        >${m}</button>
+      `).join('');
+
+      document.getElementById('role-options').innerHTML = ROLES.map(r => `
+        <button
+          type="button"
+          onclick="pickRole('${r}')"
+          data-role="${r}"
+          class="role-btn px-3.5 py-3 rounded-xl border text-xs sm:text-sm font-bold transition text-center ${
+            state.selectedRole === r
+              ? 'border-brandRed-600 bg-brandRed-50 text-brandRed-600 ring-2 ring-brandRed-200'
+              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white hover:border-slate-300'
+          }"
+        >${r}</button>
+      `).join('');
+    }
+
+    function pickMajor(m) {
+      state.selectedMajor = m;
+      document.getElementById('match-error').classList.add('hidden');
+      renderMatchSelectors();
+    }
+
+    function pickRole(r) {
+      state.selectedRole = r;
+      document.getElementById('match-error').classList.add('hidden');
+      renderMatchSelectors();
+    }
+
+    function runJobMatch() {
+      if (!state.selectedMajor || !state.selectedRole) {
+        document.getElementById('match-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('result-major-label').textContent = state.selectedMajor;
+      document.getElementById('result-role-label').textContent = state.selectedRole;
+      document.getElementById('match-step-input').classList.add('hidden');
+      document.getElementById('match-step-result').classList.remove('hidden');
+      renderMatchResults();
+    }
+
+    function resetMatchView() {
+      document.getElementById('match-step-result').classList.add('hidden');
+      document.getElementById('match-step-input').classList.remove('hidden');
+    }
+
+    function renderMatchResults() {
+      const scored = COMPANIES.map(c => {
+        const majorMatch = c.majors.includes(state.selectedMajor);
+        const roleMatch = c.roles.includes(state.selectedRole);
+        let score = 58;
+        if (majorMatch) score += 20;
+        if (roleMatch) score += 20;
+        return { ...c, majorMatch, roleMatch, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const listEl = document.getElementById('match-result-list');
+      listEl.innerHTML = scored.slice(0, 6).map(c => {
+        const isFav = state.favorites.includes(c.id);
+        const matchText = (c.majorMatch && c.roleMatch)
+          ? `선택하신 '${state.selectedMajor}' 전공과 '${state.selectedRole}' 직무 모두 해당 기업 우대 조건과 일치합니다.`
+          : c.roleMatch
+            ? `관심 직무('${state.selectedRole}')는 일치하지만, 전공('${state.selectedMajor}')보다 포트폴리오·실무 관심도를 더 중점적으로 봅니다.`
+            : c.majorMatch
+              ? `'${state.selectedMajor}' 전공 역량을 활용할 수 있으나 모집 직무는 '${c.role}' 중심입니다.`
+              : `다학제 협업 환경으로 직무 전환이나 새로운 분야에 도전해 볼 수 있는 기업입니다.`;
+
+        const mismatchText = (!c.majorMatch || !c.roleMatch)
+          ? (!c.majorMatch && !c.roleMatch
+              ? `전공('${state.selectedMajor}')과 직무('${state.selectedRole}')가 직접 일치하지 않으므로 기초 역량 학습이 필요할 수 있습니다. (${c.mismatchReason})`
+              : !c.majorMatch
+                ? `주력 우대 전공이 '${c.majors.join(', ')}'이므로 관련 경험 보완이 유리합니다. (${c.mismatchReason})`
+                : `핵심 모집 직무는 '${c.role}'이므로 관심 직무('${state.selectedRole}')와 세부 업무 차이를 확인해 보세요. (${c.mismatchReason})`)
+          : c.mismatchReason;
+
+        return `
+          <div onclick="openCompanyModal(${c.id})" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm cursor-pointer job-card">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-brandBlue-700 bg-brandBlue-50 px-2.5 py-1 rounded-lg">${c.industry}</span>
+                  <span class="text-xs font-extrabold text-white ${c.score >= 90 ? 'bg-brandBlue-700' : 'bg-slate-600'} px-2.5 py-1 rounded-lg">매칭 점수 ${c.score}점</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-slate-900">${c.name}</h3>
+                <p class="text-sm font-semibold text-brandBlue-700">${c.role} · <span class="text-slate-500 font-normal">${c.location} · ${c.salary}</span></p>
+              </div>
+              <button
+                onclick="event.stopPropagation(); toggleFavorite(${c.id}, this);"
+                class="self-start flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition ${
+                  isFav ? 'border-brandRed-200 bg-brandRed-50 text-brandRed-600' : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brandRed-200'
+                }"
+              >
+                <svg class="w-4 h-4 ${isFav ? 'fill-brandRed-600 text-brandRed-600' : 'text-slate-400'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+                ${isFav ? '즐겨찾기됨' : '관심 기업 즐겨찾기'}
+              </button>
+            </div>
+
+            <!-- Match & Mismatch Reasons -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+              <div class="rounded-xl bg-brandBlue-50/70 border border-brandBlue-100 p-3.5">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold text-brandBlue-700 mb-1">
+                  <span>✓</span> 일치하는 이유
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${matchText}</p>
+              </div>
+              <div class="rounded-xl bg-brandRed-50/70 border border-brandRed-100 p-3.5">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold text-brandRed-600 mb-1">
+                  <span>!</span> 일치하지 않는 이유 · 참고할 점
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${mismatchText}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 flex justify-end">
+              <button onclick="event.stopPropagation(); openCompanyModal(${c.id});" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-brandBlue-700 text-white text-xs sm:text-sm font-bold transition">
+                사진 · 위치 · 상세 정보 보기
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- Image Fallback Helper (SVG Office Illustration) ----------
+    function getIndustryGradient(industry) {
+      const map = {
+        "IT/소프트웨어": ["#1D4ED8", "#3B82F6"],
+        "디자인/콘텐츠": ["#BE123C", "#F43F5E"],
+        "바이오/헬스케어": ["#0F766E", "#14B8A6"],
+        "친환경/에너지": ["#15803D", "#22C55E"],
+        "마케팅/커머스": ["#4338CA", "#6366F1"],
+        "제조/로봇": ["#334155", "#64748B"]
+      };
+      return map[industry] || ["#1D4ED8", "#6366F1"];
+    }
+
+    function createOfficeFallbackSvg(companyName, industry, label) {
+      const [c1, c2] = getIndustryGradient(industry);
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#bg)"/>
+          <circle cx="680" cy="80" r="120" fill="rgba(255,255,255,0.1)"/>
+          <circle cx="120" cy="400" r="160" fill="rgba(255,255,255,0.08)"/>
+          <!-- Stylized Office Buildings -->
+          <rect x="260" y="120" width="120" height="230" rx="8" fill="rgba(255,255,255,0.2)"/>
+          <rect x="400" y="80" width="150" height="270" rx="8" fill="rgba(255,255,255,0.28)"/>
+          <rect x="290" y="150" width="22" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <rect x="330" y="150" width="22" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <rect x="290" y="190" width="22" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <rect x="330" y="190" width="22" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <rect x="430" y="120" width="26" height="26" rx="3" fill="rgba(255,255,255,0.6)"/>
+          <rect x="480" y="120" width="26" height="26" rx="3" fill="rgba(255,255,255,0.6)"/>
+          <rect x="430" y="165" width="26" height="26" rx="3" fill="rgba(255,255,255,0.6)"/>
+          <rect x="480" y="165" width="26" height="26" rx="3" fill="rgba(255,255,255,0.6)"/>
+          <text x="400" y="395" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="bold" fill="white">${companyName}</text>
+          <text x="400" y="425" text-anchor="middle" font-family="sans-serif" font-size="16" fill="rgba(255,255,255,0.85)">${label}</text>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function switchModalPhoto(companyId, index) {
+      const c = COMPANIES.find(item => item.id === companyId);
+      if (!c || !c.photos || !c.photos[index]) return;
+      const mainImg = document.getElementById('modal-main-photo');
+      const caption = document.getElementById('modal-photo-caption');
+      const photo = c.photos[index];
+      const fallback = createOfficeFallbackSvg(c.name, c.industry, photo.label);
+
+      mainImg.onerror = function() {
+        this.onerror = null;
+        this.src = fallback;
+      };
+      mainImg.src = photo.url;
+      mainImg.alt = `${c.name} - ${photo.label}`;
+      caption.textContent = `${photo.label} (${index + 1}/${c.photos.length})`;
+
+      document.querySelectorAll('.modal-thumb-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.className = 'modal-thumb-btn relative rounded-xl overflow-hidden border-2 border-brandBlue-700 ring-2 ring-brandBlue-200 aspect-[16/10] transition';
+        } else {
+          btn.className = 'modal-thumb-btn relative rounded-xl overflow-hidden border-2 border-transparent hover:border-slate-300 opacity-75 hover:opacity-100 aspect-[16/10] transition';
+        }
+      });
+    }
+
+    function copyCompanyAddress(address) {
+      const textarea = document.createElement('textarea');
+      textarea.value = address;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('회사 주소가 클립보드에 복사되었습니다!');
+      } catch (err) {
+        showToast('주소 복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ---------- Company Detail Modal ----------
+    function openCompanyModal(id) {
+      const c = COMPANIES.find(item => item.id === id);
+      if (!c) return;
+      const isFav = state.favorites.includes(c.id);
+      const dInfo = getDeadlineInfo(c.deadline);
+      const photos = c.photos && c.photos.length > 0
+        ? c.photos
+        : [{ label: "오피스 대표 이미지", url: "" }];
+      const firstPhoto = photos[0];
+      const firstFallback = createOfficeFallbackSvg(c.name, c.industry, firstPhoto.label);
+      const kakaoUrl = `https://map.kakao.com/link/search/${encodeURIComponent(c.address)}`;
+      const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(c.address)}`;
+
+      document.getElementById('company-modal-content').innerHTML = `
+        <div class="p-5 sm:p-8">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-brandBlue-700 bg-brandBlue-50 px-2.5 py-1 rounded-lg">${c.industry}</span>
+                <span class="text-xs font-bold text-brandRed-600 bg-brandRed-50 px-2.5 py-1 rounded-lg">${c.badge}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${dInfo.badgeClass}">${dInfo.label}</span>
+                ${c.deadline !== '상시채용' ? `<span class="text-xs font-medium text-slate-400">마감 ${c.deadline}</span>` : ''}
+              </div>
+              <h2 class="text-2xl font-extrabold text-slate-900">${c.name}</h2>
+              <p class="text-sm font-semibold text-brandBlue-700 mt-0.5">${c.role} · ${c.size}</p>
+            </div>
+            <button onclick="closeCompanyModal()" aria-label="모달 닫기" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Company Photo Gallery -->
+          <div class="mt-5">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-100 aspect-[16/9] border border-slate-200">
+              <img
+                id="modal-main-photo"
+                src="${firstPhoto.url || firstFallback}"
+                alt="${c.name} - ${firstPhoto.label}"
+                onerror="this.onerror=null; this.src='${firstFallback}';"
+                class="w-full h-full object-cover"
+              />
+              <span id="modal-photo-caption" class="absolute bottom-3 left-3 bg-slate-900/70 backdrop-blur text-white text-xs font-semibold px-3 py-1 rounded-full">
+                ${firstPhoto.label} (1/${photos.length})
+              </span>
+            </div>
+            <!-- Thumbnails -->
+            <div class="grid grid-cols-3 gap-2.5 mt-2.5">
+              ${photos.map((p, idx) => {
+                const thumbFallback = createOfficeFallbackSvg(c.name, c.industry, p.label);
+                return `
+                  <button
+                    type="button"
+                    onclick="switchModalPhoto(${c.id}, ${idx})"
+                    class="modal-thumb-btn relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brandBlue-700 ring-2 ring-brandBlue-200' : 'border-transparent hover:border-slate-300 opacity-75 hover:opacity-100'} aspect-[16/10] transition"
+                  >
+                    <img
+                      src="${p.url || thumbFallback}"
+                      alt="${p.label}"
+                      onerror="this.onerror=null; this.src='${thumbFallback}';"
+                      class="w-full h-full object-cover"
+                    />
+                    <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/75 to-transparent text-white text-[10px] sm:text-xs font-semibold px-2 py-1 text-left truncate">
+                      ${p.label}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Working Conditions Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+              <span class="text-[11px] font-semibold text-slate-400">연봉 수준</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">${c.salary}</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+              <span class="text-[11px] font-semibold text-slate-400">근무 형태</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">${c.workStyle}</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+              <span class="text-[11px] font-semibold text-slate-400">근무 지역</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">${c.location}</p>
+            </div>
+          </div>
+
+          <!-- Location & Interactive Mini Map Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden mb-5">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-brandRed-50 text-brandRed-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/>
+                  </svg>
+                </span>
+                <h3 class="font-bold text-sm text-slate-900">회사 위치 및 오시는 길</h3>
+              </div>
+              <button
+                type="button"
+                onclick="copyCompanyAddress('${c.address.replace(/'/g, "\\'")}')"
+                class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition"
+              >
+                주소 복사
+              </button>
+            </div>
+
+            <!-- Built-in Mini Map UI -->
+            <div class="relative h-44 bg-blue-50/70 overflow-hidden select-none">
+              <!-- Subtle Map Grid & Roads -->
+              <svg class="w-full h-full" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice">
+                <rect width="600" height="220" fill="#EFF6FF"/>
+                <!-- Parks / Blocks -->
+                <rect x="24" y="20" width="120" height="68" rx="10" fill="#DCFCE7"/>
+                <rect x="440" y="130" width="130" height="72" rx="10" fill="#DCFCE7"/>
+                <rect x="175" y="25" width="110" height="55" rx="6" fill="#E2E8F0"/>
+                <rect x="330" y="22" width="140" height="62" rx="6" fill="#E2E8F0"/>
+                <rect x="40" y="128" width="130" height="66" rx="6" fill="#E2E8F0"/>
+                <rect x="200" y="125" width="115" height="68" rx="6" fill="#E2E8F0"/>
+                <!-- Roads -->
+                <path d="M0 105 L600 105" stroke="#FFFFFF" stroke-width="20"/>
+                <path d="M0 105 L600 105" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="8 8"/>
+                <path d="M305 0 L305 220" stroke="#FFFFFF" stroke-width="16"/>
+                <path d="M305 0 L305 220" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="8 8"/>
+                <!-- Road Label -->
+                <rect x="65" y="94" width="96" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+                <text x="113" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${c.mapRoad}</text>
+                <!-- Subway Station Pill -->
+                <rect x="378" y="92" width="108" height="26" rx="13" fill="#1D4ED8"/>
+                <text x="432" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">🚇 ${c.mapStation}</text>
+              </svg>
+
+              <!-- Center Company Pin -->
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-3/4 flex flex-col items-center">
+                <div class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-md whitespace-nowrap mb-1">
+                  ${c.name}
+                </div>
+                <div class="w-8 h-8 rounded-full bg-brandRed-600 border-4 border-white shadow-lg flex items-center justify-center">
+                  <div class="w-2.5 h-2.5 rounded-full bg-white"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Address Text & External Map Links -->
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <p class="text-sm font-bold text-slate-900">${c.address}</p>
+                <p class="text-xs font-medium text-brandBlue-700">🚇 ${c.subway}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a
+                  href="${kakaoUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold transition"
+                >
+                  카카오맵 보기
+                </a>
+                <a
+                  href="${naverUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                >
+                  네이버지도 보기
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intro -->
+          <div class="space-y-5 text-sm leading-relaxed text-slate-700">
+            <div>
+              <h3 class="font-bold text-slate-900 mb-1.5">기업 소개</h3>
+              <p>${c.intro}</p>
+            </div>
+
+            <!-- "왜 이 회사가 괜찮을까?" 핵심 요약 카드 -->
+            <div class="rounded-2xl border border-brandBlue-200 bg-gradient-to-br from-brandBlue-50 to-white p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-brandBlue-700 text-white flex items-center justify-center text-xs font-extrabold">★</span>
+                <h3 class="font-extrabold text-brandBlue-800 text-sm sm:text-base">왜 이 회사가 괜찮을까?</h3>
+              </div>
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">성장 포인트 · 신뢰 지표</p>
+                <ul class="space-y-1">
+                  ${(c.growthPoints || []).map(pt => `
+                    <li class="flex items-start gap-2 text-xs sm:text-sm font-medium text-slate-800">
+                      <span class="text-brandBlue-700 font-bold">✓</span>
+                      <span>${pt}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">사내 분위기 키워드</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(c.cultureTags || []).map(tag => `
+                    <span class="text-xs font-bold text-brandRed-600 bg-white border border-brandRed-100 px-2.5 py-1 rounded-full">${tag}</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="bg-white/90 rounded-xl p-3 border border-brandBlue-100">
+                <span class="text-[11px] font-bold text-brandBlue-700">신입 온보딩 방식</span>
+                <p class="text-xs sm:text-sm text-slate-700 mt-0.5 font-medium">${c.onboarding || ''}</p>
+              </div>
+            </div>
+
+            <!-- 선배/신입 한줄 후기 -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">선배·신입 한줄 후기</h3>
+                <span class="text-[11px] font-medium text-slate-400">(예시 데이터)</span>
+              </div>
+              <div class="space-y-2.5">
+                ${(c.reviews || []).map(r => `
+                  <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold text-brandBlue-700 bg-brandBlue-50 px-2 py-0.5 rounded-md">${r.tag}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800">“${r.text}”</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                      <div class="text-emerald-700 bg-emerald-50/70 px-2.5 py-1.5 rounded-lg"><strong>장점:</strong> ${r.pros}</div>
+                      <div class="text-brandRed-600 bg-brandRed-50/70 px-2.5 py-1.5 rounded-lg"><strong>아쉬운 점:</strong> ${r.cons}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-brandBlue-50/70 border border-brandBlue-100 rounded-2xl p-4">
+              <h3 class="font-bold text-brandBlue-800 mb-1">사회초년생·졸업생에게 추천하는 이유</h3>
+              <p class="text-slate-700 text-xs sm:text-sm">${c.whyGoodForGrads}</p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-slate-900 mb-2">주요 복지 및 근무 혜택</h3>
+              <div class="flex flex-wrap gap-2">
+                ${c.benefits.map(b => `<span class="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">✓ ${b}</span>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-slate-900 mb-1.5">우대 전공 · 모집 직무</h3>
+              <p class="text-xs sm:text-sm text-slate-600">전공: ${c.majors.join(', ')} / 직무: ${c.roles.join(', ')}</p>
+            </div>
+          </div>
+
+          <!-- Modal Actions -->
+          <div class="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+            <button
+              onclick="toggleFavorite(${c.id}); openCompanyModal(${c.id});"
+              class="flex-1 py-3 rounded-xl border font-bold text-sm transition flex items-center justify-center gap-2 ${
+                isFav
+                  ? 'border-brandRed-200 bg-brandRed-50 text-brandRed-600'
+                  : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+              }"
+            >
+              <svg class="w-4 h-4 ${isFav ? 'fill-brandRed-600 text-brandRed-600' : 'text-slate-400'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>
+              ${isFav ? '즐겨찾기 해제' : '관심 기업 즐겨찾기'}
+            </button>
+            <button
+              onclick="applyDemo('${c.name}')"
+              class="flex-1 py-3 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-800 text-white font-bold text-sm transition shadow-sm"
+            >
+              채용 지원 알림 신청 (데모)
+            </button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('company-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCompanyModal() {
+      const modal = document.getElementById('company-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('company-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'company-modal') closeCompanyModal();
+    });
+
+    function applyDemo(name) {
+      showToast(`${name} 채용 알림이 설정되었습니다! (데모)`);
+      closeCompanyModal();
+    }
+
+    // ---------- My Page Profile ----------
+    function renderProfile() {
+      document.getElementById('profile-display-name').textContent = state.profile.name;
+      document.getElementById('profile-display-major').textContent = state.profile.major;
+      document.getElementById('profile-display-role').textContent = state.profile.role;
+      document.getElementById('profile-display-pref').textContent = state.profile.pref;
+      document.getElementById('mypage-fav-count').textContent = state.favorites.length;
+
+      document.getElementById('edit-major').innerHTML = MAJORS.map(m =>
+        `<option value="${m}" ${m === state.profile.major ? 'selected' : ''}>${m}</option>`
+      ).join('');
+      document.getElementById('edit-role').innerHTML = ROLES.map(r =>
+        `<option value="${r}" ${r === state.profile.role ? 'selected' : ''}>${r}</option>`
+      ).join('');
+    }
+
+    function toggleEditProfile(force) {
+      const form = document.getElementById('profile-edit-form');
+      const view = document.getElementById('profile-view-mode');
+      const showEdit = typeof force === 'boolean' ? force : form.classList.contains('hidden');
+
+      if (showEdit) {
+        document.getElementById('edit-name').value = state.profile.name;
+        document.getElementById('edit-pref').value = state.profile.pref;
+        view.classList.add('hidden');
+        form.classList.remove('hidden');
+      } else {
+        form.classList.add('hidden');
+        view.classList.remove('hidden');
+      }
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.profile = {
+        name: document.getElementById('edit-name').value.trim() || '김잡잇',
+        major: document.getElementById('edit-major').value,
+        role: document.getElementById('edit-role').value,
+        pref: document.getElementById('edit-pref').value.trim() || '유연근무 · 성장 환경'
+      };
+      localStorage.setItem('jobit_profile', JSON.stringify(state.profile));
+      renderProfile();
+      toggleEditProfile(false);
+      showToast('프로필이 기기에 안전하게 저장되었습니다.');
+    }
+
+    // ---------- Toast ----------
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Start app
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
